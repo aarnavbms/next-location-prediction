@@ -1,0 +1,10 @@
+# raw and processed data (fetch with scripts/download_data.py, rebuild with src/preprocess.py)
+data/raw/*.txt
+data/processed/
+# large per-instance artefacts (rebuilt by src/experiments.py)
+outputs/results/*/test_ranks.pkl
+outputs/results/*/test_top10.npz
+outputs/results/*/lstm_test.pkl
+__pycache__/
+*.pyc
+.DS_Store

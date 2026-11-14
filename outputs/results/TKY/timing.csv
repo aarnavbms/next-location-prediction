@@ -1,0 +1,4 @@
+stage,model,seconds
+val,LSTM,1967.4
+val,GBDT re-ranker,165.3
+test,LSTM,1766.1

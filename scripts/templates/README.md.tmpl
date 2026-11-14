@@ -1,0 +1,101 @@
+# Next Stop: predicting where people check in next
+
+**Live demo: https://aarnavbms.github.io/next-location-prediction/**
+
+Next-location prediction on the real **Foursquare NYC and Tokyo check-in dataset** (TSMC2014, 801k
+check-ins). Given someone's recent check-ins, the system ranks every venue in the city by how likely it is
+to be their next stop. Twelve models are compared, from popularity baselines through Markov chains and a
+hierarchical Bayesian model to an LSTM written from scratch in NumPy, and a two-stage gradient-boosted
+re-ranker that stacks them. The trained models are exported to the website and run in the browser.
+
+[![The website: build a trip, see the next stop](docs/assets/screenshot.png)](https://aarnavbms.github.io/next-location-prediction/)
+
+![Model comparison](outputs/figures/results_models.png)
+
+## Results (held-out test period)
+
+| Model | NYC Acc@1 | NYC Acc@10 | NYC MRR | Tokyo Acc@1 | Tokyo Acc@10 | Tokyo MRR |
+|---|---|---|---|---|---|---|
+{RESULTS_TABLE}
+
+Acc@K: the true next venue is in the model's top K, ranked against every venue in the city
+({NYC_V} in New York, {TKY_V} in Tokyo). MRR: mean reciprocal rank (top 20). {NYC_NTEST} + {TKY_NTEST}
+test predictions. Full tables, category-level accuracy, ablations and segments are in `outputs/results/`.
+
+Key findings:
+
+- **Most next stops are revisits** ({NYC_REV} in New York, {TKY_REV} in Tokyo). User history is the
+  strongest signal; new places are very hard to predict at Acc@1.
+- **A copy gate makes the LSTM competitive.** Letting the network add the user's own visit and
+  transition counts, gated by context, raised validation MRR from 0.326 to 0.388 in New York.
+- **Stacking wins.** The gradient-boosted re-ranker beats every single model in both cities.
+- **The Bayesian hierarchy beats per-user and crowd Markov chains** by shrinking sparse users towards
+  the crowd. Hyperparameters were chosen by empirical Bayes on the validation period.
+
+## Pipeline
+
+```
+raw TSMC2014 ──► dedup (10 min) ──► filter (≥10 check-ins per venue and user) ──► name venues
+   ──► trajectories (24 h gap) ──► instances (prev → next) ──► chronological split train | val | test
+   ──► generators: Markov, Naive Bayes, hierarchical Bayesian, LSTM (+ copy gate)
+   ──► GBDT re-ranker (top-60 candidates × 39 features, trained on val) ──► evaluation ──► web export
+```
+
+| Step | Code |
+|---|---|
+| Download real data (checksums verified) | `scripts/download_data.py` |
+| Preprocessing (pandas) | `src/preprocess.py` |
+| Same pipeline in PySpark (global dataset scale) | `spark/spark_pipeline.py` |
+| Count models: popularity, Markov, Naive Bayes, hierarchical Bayesian | `src/models/count_models.py` |
+| LSTM with gated copy head, NumPy, hand-written backprop | `src/models/lstm_numpy.py` |
+| Two-stage GBDT re-ranker (vectorised features) | `src/models/ranker.py` |
+| Tuning, training, evaluation | `src/experiments.py` |
+| Figures | `src/figures.py` |
+| Export to the website (int8 weights) | `src/export_web.py` |
+| Browser inference engine (no dependencies) | `docs/assets/models.js` |
+| Python vs browser parity test | `scripts/parity_test.py` |
+
+## Run it
+
+```bash
+pip install pandas numpy scipy scikit-learn matplotlib
+python scripts/download_data.py      # real Foursquare files, MD5-checked
+python run_all.py                    # preprocess, train, evaluate, figures, web export (~1.5 h on 2 CPU cores)
+python -m http.server -d docs        # open http://localhost:8000
+```
+
+The count models and preprocessing are deterministic. The LSTM's dropout masks are not seeded, so a re-run
+gives slightly different LSTM, ensemble and re-ranker numbers.
+
+The Spark job (`spark-submit spark/spark_pipeline.py`) needs `pyspark`. It was not executed in the
+build environment; the reported numbers come from the pandas implementation.
+
+## Leakage protocol
+
+- Chronological split: train before {NYC_VAL} (NYC), validation until {NYC_TEST}, test after.
+  Tokyo: validation from {TKY_VAL}, test from {TKY_TEST}.
+- All hyperparameters are tuned on validation. Test is evaluated once, after refitting on train + validation.
+- User evidence is online: a prediction at time t sees only that user's check-ins before t.
+- The re-ranker is trained on validation-period scores from models fit on train only.
+
+## Website
+
+`docs/` is a static site (GitHub Pages). The map renderer, model inference and charts are plain
+JavaScript with no dependencies. Markov, Bayesian, LSTM and ensemble models run live in the browser on
+the trip you build. The stacked re-ranker needs the server-side feature pipeline, so the site shows it
+on real held-out trips instead. `scripts/parity_test.py` checks that the browser's top-10 lists match
+Python's.
+
+Privacy: home and residential venues are never shown and are removed from displayed predictions.
+Replay trips have no user ids or dates. Venue names are inferred from category, neighbourhood and nearby
+landmarks, because the raw data has no venue names.
+
+## Data
+
+Dingqi Yang, Daqing Zhang, Vincent W. Zheng, Zhiyong Yu. *Modeling User Activity Preference by
+Leveraging User Spatial Temporal Characteristics in LBSNs.* IEEE Trans. on Systems, Man, and
+Cybernetics: Systems, 45(1), 129-142, 2015.
+[Dataset page](https://sites.google.com/site/yangdingqi/home/foursquare-dataset).
+The raw data is not stored in this repo; `scripts/download_data.py` fetches it.
+
+See [INTERVIEW.md](INTERVIEW.md) for a walkthrough of the design decisions.

@@ -1,0 +1,38 @@
+[NYC] 5113 venues, 207 categories, 1083 users, 99,776 instances
+  Bayesian grid (162 configs, 68s): (10, 20, 10, 120, 0) MRR=0.3942
+  tuned: {'user_k': 0.01, 'user_tau': 90, 'dist_h': 0.3, 'markov_lam': 0.9, 'markov2_kappa': 5, 'nb_a': 0.01, 'bhm_alpha': 10, 'bhm_beta': 20, 'bhm_gamma': 10, 'bhm_tau': 120, 'bhm_w': 0}
+    LSTM epoch 1/30 loss=4.7077 val_mrr=0.3585 (21s, 5667 chunks)
+    LSTM epoch 2/30 loss=4.2998 val_mrr=0.3668 (21s, 5667 chunks)
+    LSTM epoch 3/30 loss=4.1214 val_mrr=0.3746 (24s, 5667 chunks)
+    LSTM epoch 4/30 loss=3.9640 val_mrr=0.3750 (23s, 5667 chunks)
+    LSTM epoch 5/30 loss=3.8128 val_mrr=0.3797 (25s, 5667 chunks)
+    LSTM epoch 6/30 loss=3.6735 val_mrr=0.3819 (23s, 5667 chunks)
+    LSTM epoch 7/30 loss=3.5360 val_mrr=0.3841 (24s, 5667 chunks)
+    LSTM epoch 8/30 loss=3.4096 val_mrr=0.3847 (23s, 5667 chunks)
+    LSTM epoch 9/30 loss=3.2924 val_mrr=0.3839 (24s, 5667 chunks)
+    LSTM epoch 10/30 loss=3.1826 val_mrr=0.3831 (22s, 5667 chunks)
+    LSTM epoch 11/30 loss=3.0799 val_mrr=0.3817 (24s, 5667 chunks)
+    LSTM epoch 12/30 loss=2.9898 val_mrr=0.3808 (22s, 5667 chunks)
+  ranker: 613,740 rows, recall@K 0.818, 261 trees (27s features, 18s fit)
+[NYC] Stage 2: refit on TRAIN+VAL, evaluate on TEST
+    LSTM epoch 1/8 loss=4.7049 (24s, 6725 chunks)
+    LSTM epoch 2/8 loss=4.3162 (23s, 6725 chunks)
+    LSTM epoch 3/8 loss=4.1366 (23s, 6725 chunks)
+    LSTM epoch 4/8 loss=3.9907 (23s, 6725 chunks)
+    LSTM epoch 5/8 loss=3.8538 (23s, 6725 chunks)
+    LSTM epoch 6/8 loss=3.7081 (22s, 6725 chunks)
+    LSTM epoch 7/8 loss=3.5764 (23s, 6725 chunks)
+    LSTM epoch 8/8 loss=3.4598 (22s, 6725 chunks)
+  Most popular                   Acc@1=0.006 Acc@5=0.020 Acc@10=0.033 MRR=0.013 | cat Acc@1=0.099
+  Popular at this time           Acc@1=0.009 Acc@5=0.033 Acc@10=0.047 MRR=0.021 | cat Acc@1=0.112
+  User frequency                 Acc@1=0.194 Acc@5=0.528 Acc@10=0.672 MRR=0.341 | cat Acc@1=0.295
+  Distance x popularity          Acc@1=0.058 Acc@5=0.182 Acc@10=0.272 MRR=0.119 | cat Acc@1=0.147
+  Markov-1 (global)              Acc@1=0.146 Acc@5=0.334 Acc@10=0.398 MRR=0.227 | cat Acc@1=0.245
+  Markov-1 (user + global)       Acc@1=0.205 Acc@5=0.449 Acc@10=0.514 MRR=0.308 | cat Acc@1=0.297
+  Markov-2 (back-off)            Acc@1=0.155 Acc@5=0.338 Acc@10=0.401 MRR=0.235 | cat Acc@1=0.251
+  Naive Bayes (context)          Acc@1=0.237 Acc@5=0.482 Acc@10=0.575 MRR=0.346 | cat Acc@1=0.330
+  Bayesian hierarchical Markov   Acc@1=0.261 Acc@5=0.588 Acc@10=0.703 MRR=0.404 | cat Acc@1=0.347
+  LSTM                           Acc@1=0.307 Acc@5=0.597 Acc@10=0.687 MRR=0.432 | cat Acc@1=0.391
+  Ensemble (LSTM × Bayesian)     Acc@1=0.310 Acc@5=0.610 Acc@10=0.717 MRR=0.443 | cat Acc@1=0.399
+  GBDT re-ranker (stacked)       Acc@1=0.354 Acc@5=0.660 Acc@10=0.750 MRR=0.487
+[NYC] done in 13.4 min

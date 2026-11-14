@@ -1,0 +1,52 @@
+[TKY] 7858 venues, 185 categories, 2293 users, 337,750 instances
+  Bayesian grid (162 configs, 135s): (3, 5, 10, 180, 0.3) MRR=0.3615
+  tuned: {'user_k': 0.01, 'user_tau': 90, 'dist_h': 0.3, 'markov_lam': 0.9, 'markov2_kappa': 5, 'nb_a': 0.01, 'bhm_alpha': 3, 'bhm_beta': 5, 'bhm_gamma': 10, 'bhm_tau': 180, 'bhm_w': 0.3}
+    LSTM epoch 1/30 loss=5.1604 val_mrr=0.3477 (103s, 17678 chunks)
+    LSTM epoch 2/30 loss=4.7462 val_mrr=0.3649 (99s, 17678 chunks)
+    LSTM epoch 3/30 loss=4.4709 val_mrr=0.3775 (106s, 17678 chunks)
+    LSTM epoch 4/30 loss=4.2301 val_mrr=0.3840 (101s, 17678 chunks)
+    LSTM epoch 5/30 loss=4.0185 val_mrr=0.3920 (104s, 17678 chunks)
+    LSTM epoch 6/30 loss=3.8353 val_mrr=0.3987 (106s, 17678 chunks)
+    LSTM epoch 7/30 loss=3.6815 val_mrr=0.4008 (106s, 17678 chunks)
+    LSTM epoch 8/30 loss=3.5527 val_mrr=0.4008 (102s, 17678 chunks)
+    LSTM epoch 9/30 loss=3.4375 val_mrr=0.4062 (105s, 17678 chunks)
+    LSTM epoch 10/30 loss=3.3367 val_mrr=0.4065 (106s, 17678 chunks)
+    LSTM epoch 11/30 loss=3.2510 val_mrr=0.4047 (100s, 17678 chunks)
+    LSTM epoch 12/30 loss=3.1743 val_mrr=0.4078 (108s, 17678 chunks)
+    LSTM epoch 13/30 loss=3.0991 val_mrr=0.4071 (102s, 17678 chunks)
+    LSTM epoch 14/30 loss=3.0392 val_mrr=0.4043 (106s, 17678 chunks)
+    LSTM epoch 15/30 loss=2.9841 val_mrr=0.4086 (101s, 17678 chunks)
+    LSTM epoch 16/30 loss=2.9347 val_mrr=0.4071 (102s, 17678 chunks)
+    LSTM epoch 17/30 loss=2.8847 val_mrr=0.4048 (103s, 17678 chunks)
+    LSTM epoch 18/30 loss=2.8461 val_mrr=0.4065 (107s, 17678 chunks)
+    LSTM epoch 19/30 loss=2.8098 val_mrr=0.4041 (101s, 17678 chunks)
+  ranker: 1,500,000 rows, recall@K 0.821, 370 trees (110s features, 56s fit)
+[TKY] Stage 2: refit on TRAIN+VAL, evaluate on TEST
+    LSTM epoch 1/15 loss=5.1331 (116s, 20942 chunks)
+    LSTM epoch 2/15 loss=4.7134 (120s, 20942 chunks)
+    LSTM epoch 3/15 loss=4.4379 (117s, 20942 chunks)
+    LSTM epoch 4/15 loss=4.1939 (116s, 20942 chunks)
+    LSTM epoch 5/15 loss=3.9827 (116s, 20942 chunks)
+    LSTM epoch 6/15 loss=3.7980 (113s, 20942 chunks)
+    LSTM epoch 7/15 loss=3.6516 (117s, 20942 chunks)
+    LSTM epoch 8/15 loss=3.5229 (116s, 20942 chunks)
+    LSTM epoch 9/15 loss=3.4202 (116s, 20942 chunks)
+    LSTM epoch 10/15 loss=3.3273 (121s, 20942 chunks)
+    LSTM epoch 11/15 loss=3.2434 (115s, 20942 chunks)
+    LSTM epoch 12/15 loss=3.1743 (117s, 20942 chunks)
+    LSTM epoch 13/15 loss=3.1098 (119s, 20942 chunks)
+    LSTM epoch 14/15 loss=3.0499 (119s, 20942 chunks)
+    LSTM epoch 15/15 loss=2.9968 (129s, 20942 chunks)
+  Most popular                   Acc@1=0.030 Acc@5=0.101 Acc@10=0.133 MRR=0.062 | cat Acc@1=0.465
+  Popular at this time           Acc@1=0.033 Acc@5=0.101 Acc@10=0.136 MRR=0.064 | cat Acc@1=0.465
+  User frequency                 Acc@1=0.158 Acc@5=0.444 Acc@10=0.572 MRR=0.285 | cat Acc@1=0.504
+  Distance x popularity          Acc@1=0.081 Acc@5=0.206 Acc@10=0.269 MRR=0.139 | cat Acc@1=0.446
+  Markov-1 (global)              Acc@1=0.142 Acc@5=0.333 Acc@10=0.417 MRR=0.228 | cat Acc@1=0.500
+  Markov-1 (user + global)       Acc@1=0.219 Acc@5=0.458 Acc@10=0.530 MRR=0.323 | cat Acc@1=0.511
+  Markov-2 (back-off)            Acc@1=0.164 Acc@5=0.352 Acc@10=0.430 MRR=0.249 | cat Acc@1=0.506
+  Naive Bayes (context)          Acc@1=0.203 Acc@5=0.476 Acc@10=0.569 MRR=0.322 | cat Acc@1=0.515
+  Bayesian hierarchical Markov   Acc@1=0.222 Acc@5=0.516 Acc@10=0.628 MRR=0.353 | cat Acc@1=0.526
+  LSTM                           Acc@1=0.284 Acc@5=0.543 Acc@10=0.631 MRR=0.398 | cat Acc@1=0.563
+  Ensemble (LSTM × Bayesian)     Acc@1=0.286 Acc@5=0.555 Acc@10=0.653 MRR=0.405 | cat Acc@1=0.565
+  GBDT re-ranker (stacked)       Acc@1=0.326 Acc@5=0.604 Acc@10=0.695 MRR=0.449
+[TKY] done in 82.7 min
