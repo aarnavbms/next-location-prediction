@@ -10,13 +10,22 @@ function view(buf, spec) {
   return new T(buf, spec.offset, n);
 }
 
+// Binary weights; hosts that cannot serve .bin files get the same bytes as base64 JSON.
+async function loadBin(stem) {
+  const r = await fetch(`${stem}.bin`);
+  if (r.ok) return r.arrayBuffer();
+  const b64 = (await fetch(`${stem}.b64.json`).then(x => x.json())).data;
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return bytes.buffer;
+}
+
 export class CityModel {
   static async load(base) {
     const [meta, venues, crowd, lstm] = await Promise.all([
       fetch(`${base}/meta.json`).then(r => r.json()),
       fetch(`${base}/venues.json`).then(r => r.json()),
-      fetch(`${base}/crowd.bin`).then(r => r.arrayBuffer()),
-      fetch(`${base}/lstm.bin`).then(r => r.arrayBuffer()),
+      loadBin(`${base}/crowd`),
+      loadBin(`${base}/lstm`),
     ]);
     return new CityModel(meta, venues, crowd, lstm);
   }
