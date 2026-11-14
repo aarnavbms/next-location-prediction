@@ -291,7 +291,7 @@ function renderResults(city) {
   const mx = Math.max(...drop.map(x => x.d), 1e-3);
   let ga = "";
   drop.forEach((x, i) => { const y = 6 + i * 34;
-    ga += `<text x="0" y="${y + 12}">${NAMES[x.name]}</text><rect x="0" y="${y + 17}" width="${Math.max(2, 230 * x.d / mx)}" height="10" rx="2" fill="${col("--l-hybrid")}"><title>MRR −${x.d.toFixed(4)}</title></rect><text class="muted" x="${Math.max(2, 230 * x.d / mx) + 6}" y="${y + 26}">−${x.d.toFixed(3)}</text>`; });
+    ga += `<text x="0" y="${y + 12}">${NAMES[x.name]}</text><rect x="0" y="${y + 17}" width="${Math.max(2, 230 * Math.max(x.d, 0) / mx)}" height="10" rx="2" fill="${col("--l-hybrid")}"><title>MRR −${x.d.toFixed(4)}</title></rect><text class="muted" x="${Math.max(2, 230 * x.d / mx) + 6}" y="${y + 26}">${x.d >= 0 ? "−" : "+"}${Math.abs(x.d).toFixed(Math.abs(x.d) < 0.001 ? 4 : 3)}</text>`; });
   $("#chart-abl").innerHTML = svgEl(300, drop.length * 34 + 10, ga, "MRR lost per removed feature group");
   // by hour
   const HR = R.by_hour, keys = Object.keys(HR["GBDT re-ranker (stacked)"]).map(Number).sort((a, b) => a - b);
