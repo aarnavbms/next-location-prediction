@@ -106,7 +106,7 @@ async function renderReplay(city, idx = 0) {
   const k = Math.cos(((a + b) / 2) * Math.PI / 180), span = Math.max(b - a, (d - c2) * k);
   const P = v => [20 + ((V.lon[v] - c2) * k / span) * 320, 340 - ((V.lat[v] - a) / span) * 320];
   let g = `<polyline points="${stops.map(v => P(v).join(",")).join(" ")}" fill="none" stroke="${col("--trip")}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
-  stops.forEach((v, i) => { const [x, y] = P(v); g += `<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="${col("--trip")}" stroke-width="4"><title>${esc(V.name[v])}</title></circle><text x="${x + 11}" y="${y + 4}">${i + 1}</text>`; });
+  stops.forEach((v, i) => { const [x, y] = P(v); g += `<circle cx="${x}" cy="${y}" r="8" fill="#0b0c0a" stroke="${col("--trip")}" stroke-width="4"><title>${esc(V.name[v])}</title></circle><text x="${x + 11}" y="${y + 4}">${i + 1}</text>`; });
   $("#replay-map").innerHTML = g;
   const RK = { gbdt: ["Re-ranker", "--l-hybrid"], lstm: ["LSTM", "--l-neural"], bayes: ["Bayesian", "--l-bayes"], markov: ["Markov", "--l-markov"] };
   $("#replay-steps").innerHTML = t.steps.map((s, i) => {

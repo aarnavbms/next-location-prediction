@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Next Stop: predict where people go next in New York and Tokyo</title>
 <meta name="description" content="A map that predicts your next stop. Models trained on 592k real Foursquare check-ins from New York and Tokyo (Markov, Bayesian, LSTM, ensemble), running live in your browser.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b0c0a">
 <meta property="og:title" content="Next Stop: predict where people go next">
 <meta property="og:description" content="Pick places on the map and watch Markov, Bayesian and LSTM models trained on 592k real check-ins predict your next stop.">
 <meta property="og:image" content="https://aarnavbms.github.io/next-location-prediction/assets/screenshot.png">
@@ -41,6 +41,7 @@
       <ul id="sugg" class="sugg" role="listbox" hidden></ul>
     </div>
     <div class="city" role="radiogroup" aria-label="City">
+      <span class="slider" aria-hidden="true"></span>
       <button type="button" role="radio" data-city="NYC" aria-checked="true">New York</button>
       <button type="button" role="radio" data-city="TKY" aria-checked="false">Tokyo</button>
     </div>
@@ -72,10 +73,10 @@
 
       <section class="card preds-card" aria-labelledby="preds-h">
         <div class="card-h">
-          <h2 id="preds-h">Likely next stops</h2>
-          <label class="sel">at <select id="gap" aria-label="Time until the next stop">
-            <option value="0.5">+30 min</option><option value="1" selected>+1 hour</option>
-            <option value="2">+2 hours</option><option value="4">+4 hours</option></select></label>
+          <h2 id="preds-h">Next stop</h2>
+          <label class="sel">In <select id="gap" aria-label="Time until the next stop">
+            <option value="0.5">30 min</option><option value="1" selected>1 hour</option>
+            <option value="2">2 hours</option><option value="4">4 hours</option></select></label>
         </div>
         <div class="models" role="radiogroup" aria-label="Prediction model">
           <button type="button" role="radio" data-model="ensemble" aria-checked="true">Best</button>
@@ -107,7 +108,19 @@
   </div>
 
   <div id="toast" class="toast" role="status" hidden></div>
-  <div id="loading" class="loading" role="status"><span class="spin" aria-hidden="true"></span>Loading map data…</div>
+  <div id="loading" class="loading" role="status">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p>Where do they<br><em>go next?</em></p>
+    <small id="loading-msg">Loading 592,649 check-ins</small>
+  </div>
+  <div class="telemetry" aria-label="Trip telemetry">
+    <div><span>Stops</span><b id="tm-stops">0</b></div>
+    <div><span>Distance</span><b id="tm-dist">0 km</b></div>
+    <div><span>Next at</span><b id="tm-next">--:--</b></div>
+    <div><span>P1 chance</span><b id="tm-p1">--</b></div>
+    <div><span>Compute</span><b id="tm-ms">-- ms</b></div>
+  </div>
+  <div id="cursor" class="cursor off" aria-hidden="true"><span>Select</span></div>
   <p class="attrib">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a> · Data: Yang et al. 2015</p>
 
   <!-- menu drawer -->
@@ -128,7 +141,7 @@
     <h3>How to use the map</h3>
     <ul class="howto">
       <li>Select a place, then <b>Add to trip</b>.</li>
-      <li>Red numbered pins are the predicted next stops. Select one in the list to go there.</li>
+      <li>Lime pins are the predicted next stops, ranked like a timing tower. Select one in the list to go there.</li>
       <li>Change the day, start time or model to see how predictions shift.</li>
     </ul>
   </nav>

@@ -29,22 +29,22 @@ const ICON = {
 };
 // order matters: first match wins
 const GROUPS = [
-  ["transit", "Transit", "#3e6f9e", /Station|Subway|Bus|Airport|Train|Rail|Ferry|Road|Bridge|Taxi|Platform|Travel|Highway|Parking|Gas|Boat/],
-  ["cafe", "Coffee", "#9a5b24", /Coffee|Café|Cafe|Tea|Bakery|Donut|Dessert|Ice Cream|Bagel|Cupcake|Juice/],
-  ["bar", "Bars", "#8e44ad", /\bBar\b|Bar$|Pub|Brewery|Beer|Wine|Nightlife|Lounge|Nightclub|Sake|Karaoke|Speakeasy/],
-  ["hotel", "Hotels", "#c0397a", /Hotel|Hostel|Motel|Bed & Breakfast/],
-  ["home", "Homes", "#8892a0", /Home|Residential|Apartment|Housing|Neighborhood|\bCity\b|Town|Village/],
-  ["shop", "Shopping", "#2f6fd6", /Store|Shop|Mall|Market|Boutique|Convenience|Pharmacy|Drugstore|Salon|Barbershop|Arcade$/],
-  ["food", "Food", "#e2680f", /Restaurant|Food|Joint|Place|Pizza|Diner|Deli|Ramen|Noodle|Sushi|Steak|Burger|Snack|Dumpling|Bistro|Taco|Burrito|Breakfast|Cafeteria|Gastropub|Udon|Soba|Tempura|Yakitori|BBQ|Fried/],
-  ["gym", "Fitness", "#0f8a84", /Gym|Fitness|Yoga|Pool|Sports|Athletic|Tennis|Golf|Martial|Track|Climbing/],
-  ["edu", "Schools", "#6a4fc0", /College|University|School|Library|Academic|Student/],
-  ["health", "Health", "#d23a32", /Medical|Hospital|Doctor|Dentist|Clinic|Health|Spa|Emergency/],
-  ["park", "Parks", "#2e8f4f", /Park|Outdoors|Garden|Beach|Plaza|River|Lake|Scenic|Trail|Playground|Field|Harbor|Mountain|Pier|Bay/],
-  ["sights", "Sights", "#a87a17", /Shrine|Temple|Church|Museum|Historic|Monument|Landmark|Art|Gallery|Castle|Mosque|Spiritual|Tower|Zoo|Aquarium|Synagogue|Cemetery/],
-  ["fun", "Fun", "#c2417d", /Theater|Cinema|Movie|Music|Concert|Stadium|Arena|Arcade|Entertainment|Event|Hall|Bowling|Casino|Comedy|Pool Hall|Game/],
-  ["work", "Work", "#5e6b7d", /Office|Building|Government|Bank|Conference|Convention|Post Office|Factory|Tech|Startup|Coworking|Court/],
+  ["transit", "Transit", "#6fa8dc", /Station|Subway|Bus|Airport|Train|Rail|Ferry|Road|Bridge|Taxi|Platform|Travel|Highway|Parking|Gas|Boat/],
+  ["cafe", "Coffee", "#d39b62", /Coffee|Café|Cafe|Tea|Bakery|Donut|Dessert|Ice Cream|Bagel|Cupcake|Juice/],
+  ["bar", "Bars", "#b98ae6", /\bBar\b|Bar$|Pub|Brewery|Beer|Wine|Nightlife|Lounge|Nightclub|Sake|Karaoke|Speakeasy/],
+  ["hotel", "Hotels", "#e889b6", /Hotel|Hostel|Motel|Bed & Breakfast/],
+  ["home", "Homes", "#8b9184", /Home|Residential|Apartment|Housing|Neighborhood|\bCity\b|Town|Village/],
+  ["shop", "Shopping", "#6f9cf2", /Store|Shop|Mall|Market|Boutique|Convenience|Pharmacy|Drugstore|Salon|Barbershop|Arcade$/],
+  ["food", "Food", "#ff9a4d", /Restaurant|Food|Joint|Place|Pizza|Diner|Deli|Ramen|Noodle|Sushi|Steak|Burger|Snack|Dumpling|Bistro|Taco|Burrito|Breakfast|Cafeteria|Gastropub|Udon|Soba|Tempura|Yakitori|BBQ|Fried/],
+  ["gym", "Fitness", "#4cc9bd", /Gym|Fitness|Yoga|Pool|Sports|Athletic|Tennis|Golf|Martial|Track|Climbing/],
+  ["edu", "Schools", "#9d8cf0", /College|University|School|Library|Academic|Student/],
+  ["health", "Health", "#ff6f61", /Medical|Hospital|Doctor|Dentist|Clinic|Health|Spa|Emergency/],
+  ["park", "Parks", "#5cc483", /Park|Outdoors|Garden|Beach|Plaza|River|Lake|Scenic|Trail|Playground|Field|Harbor|Mountain|Pier|Bay/],
+  ["sights", "Sights", "#e8c15a", /Shrine|Temple|Church|Museum|Historic|Monument|Landmark|Art|Gallery|Castle|Mosque|Spiritual|Tower|Zoo|Aquarium|Synagogue|Cemetery/],
+  ["fun", "Fun", "#ff7fb6", /Theater|Cinema|Movie|Music|Concert|Stadium|Arena|Arcade|Entertainment|Event|Hall|Bowling|Casino|Comedy|Pool Hall|Game/],
+  ["work", "Work", "#a3aab5", /Office|Building|Government|Bank|Conference|Convention|Post Office|Factory|Tech|Startup|Coworking|Court/],
 ];
-const GROUP_INFO = Object.fromEntries([...GROUPS.map(g => [g[0], { label: g[1], color: g[2] }]), ["other", { label: "Other", color: "#7f8a99" }]]);
+const GROUP_INFO = Object.fromEntries([...GROUPS.map(g => [g[0], { label: g[1], color: g[2] }]), ["other", { label: "Other", color: "#9aa092" }]]);
 const groupOf = cat => (GROUPS.find(g => g[3].test(cat)) || ["other"])[0];
 const PATH = Object.fromEntries(Object.entries(ICON).map(([k, d]) => [k, new Path2D(d)]));
 const iconSvg = (g, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" style="--c:${GROUP_INFO[g].color}"><path d="${ICON[g]}"/></svg>`;
@@ -77,7 +77,7 @@ class MapView {
   screenOfUnit(ux, uy) { const s = this.scale(); return [ux * s - this.cx + this.w / 2, uy * s - this.cy + this.h / 2]; }
   screenOf(v) { const c = this.city; return this.screenOfUnit(c.ux[v], c.uy[v]); }
   // the panel covers the left of the map on desktop; keep content centred in the visible part
-  inset() { return innerWidth > 760 ? { l: 400, b: 0, t: 70 } : { l: 0, b: innerHeight * 0.46, t: 108 }; }
+  inset() { return innerWidth > 760 ? { l: 420, b: 80, t: 70 } : { l: 0, b: innerHeight * 0.46, t: 108 }; }
   setCity(c) { this.city = c; this.hover = -1; }
   fitUnits(pts, maxZ = 15) {
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -130,7 +130,7 @@ class MapView {
     img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
     img.onload = () => { img.ok = true; this.draw(); };
     img.onerror = () => { img.failed = true; };
-    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
+    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
     this.tiles.set(key, img);
     if (this.tiles.size > 400) { const old = this.tiles.keys().next().value; const o = this.tiles.get(old); o.src = ""; this.tiles.delete(old); }
     return img;
@@ -158,7 +158,7 @@ class MapView {
   drawNow() {
     if (!this.w) return;
     const c = this.ctx;
-    c.fillStyle = "#eef0ec"; c.fillRect(0, 0, this.w, this.h);
+    c.fillStyle = "#11130f"; c.fillRect(0, 0, this.w, this.h);
     this.drawTiles();
     if (this.city) this.drawData();
     placePopup();
@@ -190,12 +190,12 @@ class MapView {
       if ((big || (f && match)) && match && free(x, y)) {
         const r = big ? 10 : 8;
         c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-        c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.stroke();
-        c.save(); c.translate(x - r * .6, y - r * .6); c.scale(r * 1.2 / 24, r * 1.2 / 24); c.fillStyle = "#fff"; c.fill(PATH[m.grp[v]]); c.restore();
+        c.strokeStyle = "#0b0c0a"; c.lineWidth = 1.5; c.stroke();
+        c.save(); c.translate(x - r * .6, y - r * .6); c.scale(r * 1.2 / 24, r * 1.2 / 24); c.fillStyle = "#0b0c0a"; c.fill(PATH[m.grp[v]]); c.restore();
       } else {
         const r = big || f ? 3.5 : v < 60 ? 5 : v < 400 ? 4 : 3;
         c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-        c.strokeStyle = "#fff"; c.lineWidth = 1.2; c.stroke();
+        c.strokeStyle = "rgba(11,12,10,.9)"; c.lineWidth = 1.2; c.stroke();
       }
       pts.push([x, y, v]);
     }
@@ -208,47 +208,54 @@ class MapView {
       if (box[0] < 0 || box[2] > this.w || boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
       boxes.push(box);
       c.font = `${weight} 12.5px Archivo, system-ui, sans-serif`;
-      c.lineWidth = 3.5; c.strokeStyle = "rgba(255,255,255,.95)"; c.strokeText(nm, x + dx, y); c.fillStyle = colr; c.fillText(nm, x + dx, y);
+      c.lineWidth = 3.5; c.strokeStyle = "rgba(11,12,10,.92)"; c.strokeText(nm, x + dx, y); c.fillStyle = colr; c.fillText(nm, x + dx, y);
     };
     // reserve space for trip + prediction pins first
     for (const s of state.trip) { const [x, y] = this.screenOf(s.v); boxes.push([x - 10, y - 10, x + 10, y + 10]); }
     for (const p of state.preds) { const [x, y] = this.screenOf(p.v); if (V.lat[p.v] !== null) boxes.push([x - 12, y - 32, x + 12, y]); }
-    for (const s of state.trip) { const [x, y] = this.screenOf(s.v); label(s.v, x, y, 12, "#1d4fae", 700); }
-    state.preds.slice(0, 5).forEach(p => { if (V.lat[p.v] === null) return; const [x, y] = this.screenOf(p.v); label(p.v, x, y - 14, 14, "#b3261e", 700); });
+    for (const s of state.trip) { const [x, y] = this.screenOf(s.v); label(s.v, x, y, 14, "#eef1e6", 800); }
+    state.preds.slice(0, 5).forEach(p => { if (V.lat[p.v] === null) return; const [x, y] = this.screenOf(p.v); label(p.v, x, y - 16, 15, "#d4ff3a", 800); });
     const lmLim = this.z < 12 ? 12 : this.z < 13 ? 25 : 1e9;
     m.meta.landmarks.slice(0, lmLim).forEach(l => { if (m.priv[l.v] || predSet.has(l.v) || tripSet.has(l.v)) return;
       const [x, y] = this.screenOf(l.v); if (x > 0 && y > 0 && x < this.w && y < this.h) label(l.v, x, y, big ? 13 : 8, GROUP_INFO[m.grp[l.v]].color, 700); });
     if (this.z >= 15) {
       let k = 0;
-      for (const [x, y, v] of pts) { if (V.landmark[v]) continue; label(v, x, y, 13, "#4b5768", 600); if (++k > 60) break; }
+      for (const [x, y, v] of pts) { if (V.landmark[v]) continue; label(v, x, y, 13, "#9aa092", 600); if (++k > 60) break; }
     }
     // 3. trip route (white casing + blue line, like a directions route)
     const trip = state.trip;
     if (trip.length > 1) {
       const path = () => { c.beginPath(); trip.forEach((s, i) => { const [x, y] = this.screenOf(s.v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); };
       c.lineCap = c.lineJoin = "round";
-      path(); c.strokeStyle = "#fff"; c.lineWidth = 9; c.stroke();
-      path(); c.strokeStyle = "#2563d0"; c.lineWidth = 5.5; c.stroke();
+      path(); c.strokeStyle = "rgba(212,255,58,.18)"; c.lineWidth = 14; c.stroke();
+      path(); c.strokeStyle = "#0b0c0a"; c.lineWidth = 8; c.stroke();
+      path(); c.strokeStyle = "#d4ff3a"; c.lineWidth = 4.5; c.stroke();
     }
     // 4. dashed lines from the last stop to the top predictions
     const last = trip[trip.length - 1];
     if (last) {
       const [lx, ly] = this.screenOf(last.v);
-      c.setLineDash([2, 7]); c.lineCap = "round";
+      c.setLineDash([2, 8]); c.lineCap = "round"; c.lineDashOffset = state.hl >= 0 && !reduceMotion ? -performance.now() / 35 : 0;
       state.preds.slice(0, 5).forEach((p, i) => {
         if (p.v === last.v || V.lat[p.v] === null) return;
         const [x, y] = this.screenOf(p.v);
-        c.strokeStyle = i === state.hl ? "#b3261e" : "rgba(217,58,43,.75)"; c.lineWidth = i === state.hl ? 4 : 3;
+        c.strokeStyle = i === state.hl ? "#d4ff3a" : state.hl >= 0 ? "rgba(212,255,58,.2)" : "rgba(212,255,58,.55)"; c.lineWidth = i === state.hl ? 4 : 3;
         c.beginPath(); c.moveTo(lx, ly); c.lineTo(x, y); c.stroke();
       });
-      c.setLineDash([]);
+      c.setLineDash([]); c.lineDashOffset = 0;
+      if (state.hl >= 0 && !reduceMotion) this.draw();       // keep the dashes marching while a row is hovered
     }
     // 5. trip stops
     trip.forEach((s, i) => {
       const [x, y] = this.screenOf(s.v), lastStop = i === trip.length - 1;
-      c.fillStyle = "#fff"; c.strokeStyle = "#2563d0"; c.lineWidth = lastStop ? 5 : 3.5;
-      c.beginPath(); c.arc(x, y, lastStop ? 9 : 7, 0, 7); c.fill(); c.stroke();
-      if (lastStop) { c.fillStyle = "#2563d0"; c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.fill(); }
+      if (lastStop && this.pulseUntil > performance.now()) {      // short pulse after a stop is added
+        const k = 1 - (this.pulseUntil - performance.now()) / 1400;
+        c.strokeStyle = `rgba(212,255,58,${(1 - k) * .8})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + k * 40, 0, 7); c.stroke(); this.draw();
+      }
+      c.fillStyle = "#0b0c0a"; c.strokeStyle = "#d4ff3a"; c.lineWidth = lastStop ? 4 : 3;
+      c.beginPath(); c.arc(x, y, lastStop ? 11 : 9, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "#d4ff3a"; c.font = "800 11px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(i + 1, x, y + .5); c.textAlign = "left";
     });
     // 6. prediction pins, drawn back to front so #1 is on top
     for (let i = state.preds.length - 1; i >= 0; i--) {
@@ -262,18 +269,18 @@ class MapView {
     for (const v of [this.hover, state.selected]) {
       if (v < 0 || predSet.has(v) || tripSet.has(v) || V.lat[v] === null) continue;
       const [x, y] = this.screenOf(v);
-      c.strokeStyle = "#1f2a37"; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, big ? 14 : 9, 0, 7); c.stroke();
+      c.strokeStyle = "#eef1e6"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, big ? 14 : 9, 0, 7); c.stroke();
     }
   }
   pin(x, y, n, hot, small) {
     const c = this.ctx, s = (hot ? 1.25 : small ? .78 : 1);
     c.save(); c.translate(x, y); c.scale(s, s);
-    c.shadowColor = "rgba(0,0,0,.3)"; c.shadowBlur = 4; c.shadowOffsetY = 1;
+    c.shadowColor = hot ? "rgba(212,255,58,.8)" : "rgba(0,0,0,.6)"; c.shadowBlur = hot ? 16 : 5; c.shadowOffsetY = hot ? 0 : 1;
     c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-3, -7, -12, -12, -12, -22); c.arc(0, -22, 12, Math.PI, 0); c.bezierCurveTo(12, -12, 3, -7, 0, 0);
-    c.fillStyle = hot ? "#b3261e" : "#d93a2b"; c.fill();
-    c.shadowColor = "transparent"; c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 1.5; c.stroke();
-    c.fillStyle = "#fff"; c.font = "700 12px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(n, 0, -21.5); c.textAlign = "left";
+    c.fillStyle = n <= 3 || hot ? "#d4ff3a" : "#eef1e6"; c.fill();
+    c.shadowColor = "transparent"; c.strokeStyle = "#0b0c0a"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = "#0b0c0a"; c.font = "800 12px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("P" + n, 0, -21.5); c.textAlign = "left";
     c.restore();
   }
   nearest(px, py) {
@@ -357,14 +364,14 @@ async function loadCity(city, { keepView = false } = {}) {
   $$("[data-city]").forEach(b => b.setAttribute("aria-checked", b.dataset.city === city));
   $("#q").placeholder = `Search places in ${city === "TKY" ? "Tokyo" : "New York"}`;
   history.replaceState(null, "", city === "TKY" ? "#tokyo" : location.pathname + location.search);
+  placeSlider();
   if (!state.models[city]) {
-    $("#loading").hidden = false;
+    if (booted) toast(`Loading ${city === "TKY" ? "Tokyo" : "New York"}…`);
     const m = await CityModel.loadBase(`data/${city}`);
     prepare(m);
     state.models[city] = m;
     m.loadLSTM().then(() => { if (state.city === city) update(); }).catch(() => {});
   }
-  $("#loading").hidden = true;
   const m = model();
   map.setCity(m);
   state.trip = []; state.preds = []; state.selected = -1; state.filter = null; closePop();
@@ -402,6 +409,7 @@ function addStop(v) {
   state.trip.push({ v });
   closePop();
   update();
+  map.pulseUntil = performance.now() + 1400;
   map.centreOn(v);
 }
 
@@ -416,7 +424,7 @@ function select(v) {
   pop.innerHTML = `<button class="icon-btn x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
     <h3>${esc(V.name[v])}</h3>
     <div class="cat">${iconSvg(g)}<span>${esc(m.meta.categories[V.cat[v]])}</span></div>
-    <p class="meta">${fmtN(V.n[v])} check-ins in the data${pi >= 0 ? ` · <b>Prediction #${pi + 1} (${(state.preds[pi].p * 100).toFixed(1)}%)</b>` : ""}${inTrip ? " · In your trip" : ""}</p>
+    <p class="meta">${fmtN(V.n[v])} check-ins in the data${pi >= 0 ? ` · <b>Predicted P${pi + 1} · ${(state.preds[pi].p * 100).toFixed(1)}%</b>` : ""}${inTrip ? " · In your trip" : ""}</p>
     <div class="actions"><button class="btn primary" type="button" ${isLast ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>${state.trip.length ? "Add as next stop" : "Start trip here"}</button></div>`;
   pop.querySelector(".x").onclick = () => select(-1);
   pop.querySelector(".primary").onclick = () => addStop(v);
@@ -436,12 +444,13 @@ function placePopup() {
 }
 function closePop() { $("#pop").hidden = true; state.selected = -1; }
 
-function update() {
+function update(compare = false) {
   const m = model(); if (!m) return;
   const V = m.venues, n = state.trip.length;
   // trip timeline
   const rmSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>`;
-  $("#trip").innerHTML = state.trip.map((s, i) => `<li><span class="t">${fmtH(stopTime(i))}</span><span class="dot"><i></i></span>
+  const grew = n > (state.shownStops || 0); state.shownStops = n;
+  $("#trip").innerHTML = state.trip.map((s, i) => `<li class="${grew && i === n - 1 ? "fresh" : ""}"><span class="t">${fmtH(stopTime(i))}</span><span class="dot"><i></i></span>
       <span class="info"><span class="nm">${esc(V.name[s.v])}</span><span class="sub">${esc(m.meta.categories[V.cat[s.v]])}</span></span>
       <button class="icon-btn rm" type="button" data-i="${i}" aria-label="Remove ${esc(V.name[s.v])}">${rmSvg}</button></li>`).join("")
     + (n ? `<li class="next"><span class="t">${fmtH(stopTime(n))}</span><span class="dot"><i></i></span>
@@ -456,21 +465,34 @@ function update() {
   $("#model-note").textContent = waiting ? "Loading the neural network (about 2 MB). Showing the Bayesian model until it's ready." : MODEL_NOTE[state.model];
   const ul = $("#preds");
   $("#preds-empty").hidden = n > 0;
-  if (!n) { state.preds = []; ul.innerHTML = ""; map.draw(); return; }
+  if (!n) { state.preds = []; state.lastKey = ""; ul.innerHTML = ""; telemetry(null); map.draw(); return; }
   const trip = state.trip.map((s, i) => ({ v: s.v, t: toT(stopTime(i)) }));
   const th = stopTime(n), target = { t: toT(th), hour: Math.floor(((th % 24) + 24) % 24), weekend: state.weekend };
   const t0 = performance.now();
   state.preds = m.predict(mdl, trip, target, 10);
   const ms = performance.now() - t0;
   const lastV = trip[n - 1].v, d = m.distFrom(lastV), max = state.preds[0]?.p || 1;
+  // timing tower: compare with the previous ranking when only the model, day or time changed
+  const key = state.trip.map(x => x.v).join(","), same = key === state.lastKey;
+  const showDelta = same && compare;
+  const prevRank = showDelta ? state.lastRank : null, prevW = same ? state.lastW : new Map();
+  const W = new Map(state.preds.map(p => [p.v, Math.max(4, 100 * p.p / max)]));
+  ul.classList.toggle("fresh", !same);
   ul.innerHTML = state.preds.map((p, i) => {
     const g = m.grp[p.v], stay = p.v === lastV;
-    return `<li tabindex="0" data-i="${i}" data-v="${p.v}" aria-label="${i + 1}. ${esc(V.name[p.v])}, ${(p.p * 100).toFixed(1)} percent. Press Enter to add.">
-      <span class="pinno"><span>${i + 1}</span></span>
+    let delta = "";
+    if (prevRank) {
+      const was = prevRank.get(p.v);
+      delta = was === undefined ? `<small class="new">NEW</small>` : was > i ? `<small class="up">▲${was - i}</small>` : was < i ? `<small class="down">▼${i - was}</small>` : `<small>–</small>`;
+    }
+    return `<li tabindex="0" data-i="${i}" data-v="${p.v}" style="--i:${i}" aria-label="Position ${i + 1}: ${esc(V.name[p.v])}, ${(p.p * 100).toFixed(1)} percent. Press Enter to add it to your trip.">
+      <span class="pos">P${i + 1}${delta}</span>
       <span class="info"><span class="nm">${stay ? "Check in again here" : esc(V.name[p.v])}</span>
         <span class="sub" style="--c:${GROUP_INFO[g].color}">${iconSvg(g)}${esc(m.meta.categories[V.cat[p.v]])}${stay ? "" : ` · ${fmtD(d[p.v])}`}</span></span>
-      <span class="p">${(p.p * 100).toFixed(1)}%<span class="bar"><i style="width:${Math.max(4, 100 * p.p / max)}%"></i></span><span class="add">Add +</span></span></li>`;
-  }).join("") + `<li class="foot">Predicted for ${fmtH(th)} in ${Math.max(1, Math.round(ms))} ms on your device.</li>`;
+      <span class="p">${(p.p * 100).toFixed(1)}%<span class="bar"><i data-w="${W.get(p.v)}" style="width:${prevW.get(p.v) ?? 0}%"></i></span></span></li>`;
+  }).join("") + `<li class="foot">Ranked ${m.V.toLocaleString()} places for ${fmtH(th)} in ${Math.max(1, Math.round(ms))} ms, on your device.</li>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $$("#preds .bar i").forEach(b => b.style.width = b.dataset.w + "%")));
+  state.lastKey = key; state.lastRank = new Map(state.preds.map((p, i) => [p.v, i])); state.lastW = W;
   $$("#preds li[data-v]").forEach(li => {
     const i = +li.dataset.i, v = +li.dataset.v;
     li.onclick = () => addStop(v);
@@ -478,7 +500,55 @@ function update() {
     li.onmouseenter = li.onfocus = () => { state.hl = i; map.draw(); };
     li.onmouseleave = li.onblur = () => { state.hl = -1; map.draw(); };
   });
+  telemetry({ n, th, ms, p1: state.preds[0]?.p });
   map.draw();
+}
+
+// ============================================================ telemetry, city slider, cursor
+const hav = (a, b, V) => {
+  const r = Math.PI / 180, la1 = V.lat[a] * r, la2 = V.lat[b] * r;
+  const h = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin((V.lon[b] - V.lon[a]) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(Math.min(1, h)));
+};
+function setTm(id, val) {
+  const el = $(id); if (el.textContent === val) return;
+  el.textContent = val; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function telemetry(t) {
+  const m = model(), V = m.venues;
+  let km = 0;
+  for (let i = 1; i < state.trip.length; i++) km += hav(state.trip[i - 1].v, state.trip[i].v, V);
+  setTm("#tm-stops", String(state.trip.length));
+  setTm("#tm-dist", km ? fmtD(km) : "0 km");
+  setTm("#tm-next", t ? fmtH(t.th) : "--:--");
+  setTm("#tm-p1", t && t.p1 ? `${(t.p1 * 100).toFixed(1)}%` : "--");
+  setTm("#tm-ms", t ? `${Math.max(1, Math.round(t.ms))} ms` : "-- ms");
+}
+function placeSlider() {
+  const b = $(`[data-city="${state.city}"]`), sl = $(".city .slider");
+  if (!b || !sl) return;
+  sl.style.width = b.offsetWidth + "px"; sl.style.transform = `translateX(${b.offsetLeft}px)`;
+}
+addEventListener("resize", placeSlider);
+document.fonts?.ready.then(placeSlider);
+
+if (matchMedia("(pointer: fine)").matches) {
+  document.body.classList.add("has-cursor");
+  const cur = $("#cursor"), lab = cur.querySelector("span"), cv = $("#map");
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const loop = () => { x += (tx - x) * .35; y += (ty - y) * .35; cur.style.transform = `translate(${x}px, ${y}px)`;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > .3 ? requestAnimationFrame(loop) : 0; };
+  cv.addEventListener("pointermove", e => {
+    tx = e.clientX; ty = e.clientY; if (reduceMotion) { x = tx; y = ty; }
+    if (!raf) raf = requestAnimationFrame(loop);
+    const v = map.hover;
+    cur.classList.remove("off");
+    cur.classList.toggle("hot", v >= 0);
+    if (v >= 0) { const pi = state.preds.findIndex(p => p.v === v); lab.textContent = pi >= 0 ? `P${pi + 1} · Select` : "Select"; }
+  });
+  cv.addEventListener("pointerleave", () => cur.classList.add("off"));
+  cv.addEventListener("pointerdown", () => cur.classList.add("down"));
+  addEventListener("pointerup", () => cur.classList.remove("down"));
 }
 
 // ============================================================ search
@@ -542,14 +612,14 @@ $("#q-clear").onclick = () => { $("#q").value = ""; runSearch(); $("#q").focus()
 // ============================================================ controls
 $$("[data-city]").forEach(b => b.onclick = () => { if (b.dataset.city !== state.city) loadCity(b.dataset.city); });
 $$("[data-model]").forEach(b => b.onclick = () => {
-  state.model = b.dataset.model; $$("[data-model]").forEach(x => x.setAttribute("aria-checked", x === b)); update();
+  state.model = b.dataset.model; $$("[data-model]").forEach(x => x.setAttribute("aria-checked", x === b)); update(true);
 });
 $$("[data-day]").forEach(b => b.onclick = () => {
-  state.weekend = +b.dataset.day; $$("[data-day]").forEach(x => x.setAttribute("aria-checked", x === b)); update();
+  state.weekend = +b.dataset.day; $$("[data-day]").forEach(x => x.setAttribute("aria-checked", x === b)); update(true);
 });
 $("#start-hour").innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === 10 ? "selected" : ""}>${fmtH(h)}</option>`).join("");
-$("#start-hour").onchange = e => { state.start = +e.target.value; update(); };
-$("#gap").onchange = e => { state.gap = +e.target.value; update(); };
+$("#start-hour").onchange = e => { state.start = +e.target.value; update(true); };
+$("#gap").onchange = e => { state.gap = +e.target.value; update(true); };
 $("#clear").onclick = () => { state.trip = []; closePop(); update(); };
 $("#locate").onclick = () => {
   const m = model(); if (!m) return;
@@ -566,11 +636,18 @@ $("#sheet-handle").onclick = () => {
   const ex = $("#panel").classList.toggle("expanded"); $("#sheet-handle").setAttribute("aria-expanded", ex);
 };
 
-// ============================================================ boot
-loadCity(location.hash === "#tokyo" ? "TKY" : "NYC").then(() => {
-  // after the first stop, frame the trip and its predictions
-  setTimeout(() => $("#locate").click(), 500);
+// ============================================================ boot: five lights, then lights out
+let booted = false;
+const lights = $$(".lights i");
+const lightsOn = new Promise(res => {
+  if (reduceMotion) { lights.forEach(l => l.classList.add("on")); return res(); }
+  lights.forEach((l, i) => setTimeout(() => { l.classList.add("on"); if (i === lights.length - 1) setTimeout(res, 350); }, 250 + i * 380));
+});
+Promise.all([loadCity(location.hash === "#tokyo" ? "TKY" : "NYC"), lightsOn]).then(() => {
+  const L = $("#loading");
+  L.classList.add("out"); $("#loading-msg").textContent = "Lights out";
+  setTimeout(() => { L.classList.add("done"); booted = true; $("#locate").click(); }, reduceMotion ? 0 : 450);
 }).catch(err => {
-  $("#loading").innerHTML = `Couldn't load the map data. Check your connection and reload the page.`;
+  $("#loading-msg").textContent = "Couldn't load the map data. Check your connection and reload the page.";
   console.error(err);
 });
