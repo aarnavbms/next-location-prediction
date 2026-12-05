@@ -1,5 +1,6 @@
 // Next Stop: map app. Canvas web-mercator map, category-coloured places, trip route and predicted-stop pins.
 import { CityModel } from "./models.js";
+import { placeMedia } from "./photos.js";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -57,7 +58,10 @@ const MODEL_NOTE = {
   markov: "Only counts where people went next from your last stop. The simplest baseline.",
 };
 const REF_DAY = { 0: Date.UTC(2012, 10, 14), 1: Date.UTC(2012, 10, 17) };   // a Wednesday and a Saturday in the data period
-const START = { NYC: "Times Square", TKY: "Shinjuku Station" };
+const START = { NYC: "Times Square", TKY: "Shinjuku Station", BLR: "MG Road" };
+const HASH = { NYC: "", TKY: "#tokyo", BLR: "#bangalore" };
+let CITY_LIST = [{ code: "NYC", name: "New York" }, { code: "TKY", name: "Tokyo" }];
+const cityName = c => (CITY_LIST.find(x => x.code === c) || {}).name || c;
 
 const state = { city: "NYC", models: {}, trip: [], model: "ensemble", start: 10, weekend: 0, gap: 1, preds: [], filter: null,
   selected: -1, hl: -1 };
@@ -128,9 +132,9 @@ class MapView {
     let img = this.tiles.get(key);
     if (img) { this.tiles.delete(key); this.tiles.set(key, img); return img; }   // LRU touch
     img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
-    img.onload = () => { img.ok = true; this.draw(); };
-    img.onerror = () => { img.failed = true; };
-    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
+    img.onload = () => { img.ok = true; this.tilesOk = true; this.draw(); };
+    img.onerror = () => { img.failed = true; this.tileFails = (this.tileFails || 0) + 1; tileWarning(); };
+    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
     this.tiles.set(key, img);
     if (this.tiles.size > 400) { const old = this.tiles.keys().next().value; const o = this.tiles.get(old); o.src = ""; this.tiles.delete(old); }
     return img;
@@ -159,7 +163,7 @@ class MapView {
     if (!this.w) return;
     const c = this.ctx;
     c.fillStyle = "#F2ECDF"; c.fillRect(0, 0, this.w, this.h);
-    c.filter = "sepia(.32) saturate(.85) brightness(1.02)"; this.drawTiles(); c.filter = "none";
+    c.filter = "sepia(.16) saturate(.92) contrast(1.04)"; this.drawTiles(); c.filter = "none";
     if (this.city) this.drawData();
     placePopup();
   }
@@ -366,11 +370,11 @@ function prepare(m) {
 async function loadCity(city, { keepView = false } = {}) {
   state.city = city;
   $$("[data-city]").forEach(b => b.setAttribute("aria-checked", b.dataset.city === city));
-  $("#q").placeholder = `Search places in ${city === "TKY" ? "Tokyo" : "New York"}`;
-  history.replaceState(null, "", city === "TKY" ? "#tokyo" : location.pathname + location.search);
+  $("#q").placeholder = `Search places in ${cityName(city)}`;
+  history.replaceState(null, "", HASH[city] || location.pathname + location.search);
   placeSlider();
   if (!state.models[city]) {
-    if (booted) toast(`Loading ${city === "TKY" ? "Tokyo" : "New York"}…`);
+    if (booted) toast(`Loading ${cityName(city)}…`);
     const m = await CityModel.loadBase(`data/${city}`);
     if (!booted) $("#loading-msg").textContent = `Placing ${m.V.toLocaleString()} places on the map…`;
     prepare(m);
@@ -388,13 +392,13 @@ async function loadCity(city, { keepView = false } = {}) {
     const b = m.meta.bounds, [x0, y0] = map.unit(b[2], b[1]), [x1, y1] = map.unit(b[0], b[3]);
     Object.assign(map, map.fitUnits([[x0, y0], [x1, y1]], 13)); map.draw();
   }
-  const first = m.meta.landmarks.find(l => l.name === START[city]);
+  const first = m.meta.landmarks.find(l => l.name === START[city]) || m.meta.landmarks.find(l => !m.priv[l.v]);
   if (first) addStop(first.v);
   else update();
   // warm the other city in the background
-  const other = city === "NYC" ? "TKY" : "NYC";
   const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb) : cb => setTimeout(cb, 1500);
-  if (!state.models[other]) idle(() => CityModel.loadBase(`data/${other}`).then(o => { prepare(o); state.models[other] ||= o; }));
+  for (const { code: other } of CITY_LIST) if (!state.models[other])
+    idle(() => CityModel.loadBase(`data/${other}`).then(o => { prepare(o); state.models[other] ||= o; }).catch(() => {}));
 }
 
 function renderChips() {
@@ -418,35 +422,114 @@ function addStop(v) {
   map.centreOn(v);
 }
 
+// ------------------------------------------------ place panel with photos
+const gal = { items: [], i: 0 };
+let tileWarned = false;
+function tileWarning() {
+  if (tileWarned || map.tilesOk || (map.tileFails || 0) < 12) return;
+  tileWarned = true;
+  toast("The street map couldn't load on this page. Open the GitHub Pages link to see the roads.");
+}
+
 function select(v) {
   state.selected = v;
-  if (v < 0) { closePop(); map.draw(); return; }
+  if (v < 0) { closePlace(); map.draw(); return; }
   $("#tip").hidden = true;
   const m = model(), V = m.venues, g = m.grp[v];
   const pi = state.preds.findIndex(p => p.v === v);
   const inTrip = state.trip.some(s => s.v === v), isLast = state.trip.length && state.trip[state.trip.length - 1].v === v;
-  const pop = $("#pop");
-  pop.innerHTML = `<button class="icon-btn x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
-    <div class="pop-head"><div class="eyebrow">${iconSvg(g)}${esc(m.meta.categories[V.cat[v]])}</div><h3>${esc(V.name[v])}</h3></div>
-    <div class="pop-body"><p class="meta">${fmtN(V.n[v])} check-ins in the data${pi >= 0 ? ` · <em>prediction ${pi + 1}, ${(state.preds[pi].p * 100).toFixed(1)}%</em>` : ""}${inTrip ? " · in your trip" : ""}</p>
-    <button class="btn primary" type="button" ${isLast ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M11.25 5h1.5v6.25H19v1.5h-6.25V19h-1.5v-6.25H5v-1.5h6.25z"/></svg>${state.trip.length ? "Add as next stop" : "Begin the trip here"}</button></div>`;
-  pop.querySelector(".x").onclick = () => select(-1);
-  pop.querySelector(".primary").onclick = () => addStop(v);
-  pop.hidden = false;
-  // make sure the card is on screen
-  const [x, y] = map.screenOf(v), ins = map.inset();
-  if (x < ins.l + 150 || x > map.w - 150 || y < 230 || y > map.h - ins.b - 30) map.centreOn(v, map.z);
-  else { placePopup(); map.draw(); }
-  pop.querySelector(".primary").focus({ preventScroll: true });
+  const panel = $("#panel"), sec = $("#place");
+  $("#place-cat").innerHTML = `${iconSvg(g)}${esc(m.meta.categories[V.cat[v]])}`;
+  $("#place-cat").style.setProperty("--c", GROUP_INFO[g].color);
+  $("#place-name").textContent = V.name[v];
+  $("#place-meta").innerHTML = `${fmtN(V.n[v])} check-ins in the data${pi >= 0 ? ` · <em>prediction ${pi + 1}, ${(state.preds[pi].p * 100).toFixed(1)}%</em>` : ""}${inTrip ? " · in your trip" : ""}`;
+  const add = $("#place-add");
+  add.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.25 5h1.5v6.25H19v1.5h-6.25V19h-1.5v-6.25H5v-1.5h6.25z"/></svg>${isLast ? "Your latest stop" : state.trip.length ? "Add as next stop" : "Begin the trip here"}`;
+  add.disabled = !!isLast;
+  add.onclick = () => addStop(v);
+  $("#place-wiki").innerHTML = "";
+  $("#place-note").textContent = "";
+  gal.items = []; gal.i = 0; gal.v = v;
+  $("#hero").className = "hero loading"; $("#hero").innerHTML = ""; $("#thumbs").innerHTML = ""; $("#credit").textContent = ""; $("#gal-count").textContent = "";
+  $$(".gal-nav").forEach(b => b.hidden = true);
+  sec.hidden = false; panel.classList.add("placing", "expanded");
+  $("#sheet-handle").setAttribute("aria-expanded", "true");
+  $(".panel-scroll").scrollTop = 0;
+  map.centreOn(v, Math.max(map.z, 15));
+  const landmark = !!V.landmark[v];
+  placeMedia({ id: v, name: V.name[v], lat: V.lat[v], lon: V.lon[v], landmark, cityName: cityName(state.city) })
+    .then(res => {
+      if (gal.v !== v || state.selected !== v) return;
+      gal.items = res.photos;
+      showPhoto(0);
+      if (res.wiki?.extract) $("#place-wiki").innerHTML = `<p>${esc(res.wiki.extract)}</p><a href="${esc(res.wiki.url)}" target="_blank" rel="noopener">Read about ${esc(res.wiki.title)} on Wikipedia</a>`;
+      const near = `${res.radius} m`;
+      $("#place-note").textContent = landmark
+        ? `Photos: the Wikipedia article's image, then Wikimedia Commons photos taken within ${near}.`
+        : `This place's name comes from its category and neighbourhood, so these Wikimedia Commons photos show the spot and its surroundings (taken within ${near}).`;
+    })
+    .catch(() => {
+      if (gal.v !== v) return;
+      gal.items = []; showPhoto(0, "Photos couldn't be loaded here. They appear on the GitHub Pages site.");
+    });
+  add.focus({ preventScroll: true });
+  map.draw();
 }
-function placePopup() {
-  const pop = $("#pop");
-  if (pop.hidden || state.selected < 0 || !map.city) return;
-  const [x, y] = map.screenOf(state.selected);
-  const lift = state.preds.some(p => p.v === state.selected) ? 30 : 8;
-  pop.style.left = x + "px"; pop.style.top = (y - lift) + "px";
+
+function showPhoto(i, emptyMsg) {
+  const n = gal.items.length, hero = $("#hero");
+  hero.className = "hero";
+  $$(".gal-nav").forEach(b => b.hidden = n < 2);
+  if (!n) {
+    const g = model().grp[gal.v];
+    hero.innerHTML = `<div class="none" style="--c:${GROUP_INFO[g].color}">${iconSvg(g)}<span>${esc(emptyMsg || "No photos have been shared near this spot yet.")}</span></div>`;
+    $("#thumbs").innerHTML = ""; $("#credit").textContent = ""; $("#gal-count").textContent = "";
+    return;
+  }
+  gal.i = (i + n) % n;
+  const it = gal.items[gal.i];
+  hero.innerHTML = `<img src="${esc(it.src)}" alt="${esc(it.title)}" referrerpolicy="no-referrer">`;
+  hero.querySelector("img").onerror = () => { gal.items.splice(gal.i, 1); showPhoto(gal.i); };
+  $("#gal-count").textContent = `${gal.i + 1} / ${n}`;
+  $("#credit").innerHTML = `<a href="${esc(it.page)}" target="_blank" rel="noopener">${esc(it.credit)}</a> · ${esc(it.license)}`;
+  const th = $("#thumbs");
+  if (th.childElementCount !== n) {
+    th.innerHTML = gal.items.map((p, k) => `<button type="button" role="option" data-k="${k}" aria-label="Photo ${k + 1}"><img src="${esc(p.src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join("");
+    th.querySelectorAll("button").forEach(b => b.onclick = () => showPhoto(+b.dataset.k));
+  }
+  th.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-selected", k === gal.i));
+  th.children[gal.i]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // warm the next photo
+  if (n > 1) { const nx = new Image(); nx.referrerPolicy = "no-referrer"; nx.src = gal.items[(gal.i + 1) % n].src; }
 }
-function closePop() { $("#pop").hidden = true; state.selected = -1; }
+$("#gal-prev").onclick = () => showPhoto(gal.i - 1);
+$("#gal-next").onclick = () => showPhoto(gal.i + 1);
+$("#hero").onclick = () => {
+  const it = gal.items[gal.i]; if (!it) return;
+  $("#lb-img").src = it.src; $("#lb-img").alt = it.title;
+  $("#lb-cap").innerHTML = `${esc(it.title)} · <a href="${esc(it.page)}" target="_blank" rel="noopener">${esc(it.credit)}, ${esc(it.license)}</a>`;
+  $("#lightbox").hidden = false; $("#lb-close").focus();
+};
+const closeLightbox = () => { $("#lightbox").hidden = true; $("#hero").focus?.(); };
+$("#lb-close").onclick = closeLightbox;
+$("#lightbox").onclick = e => { if (e.target.id === "lightbox") closeLightbox(); };
+addEventListener("keydown", e => {
+  if (!$("#lightbox").hidden) {
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowRight") { showPhoto(gal.i + 1); $("#hero").onclick(); }
+    else if (e.key === "ArrowLeft") { showPhoto(gal.i - 1); $("#hero").onclick(); }
+  } else if (e.key === "Escape" && !$("#place").hidden) closePlace();
+});
+
+function closePlace() {
+  state.selected = -1; gal.v = -1;
+  $("#place").hidden = true; $("#panel").classList.remove("placing");
+  map.draw();
+}
+const closePop = closePlace;
+function placePopup() {}
+$("#place-back").onclick = closePlace;
+$("#place-close").onclick = closePlace;
 
 function update(compare = false) {
   const m = model(); if (!m) return;
@@ -619,7 +702,18 @@ $("#q").addEventListener("keydown", e => {
 $("#q-clear").onclick = () => { $("#q").value = ""; runSearch(); $("#q").focus(); };
 
 // ============================================================ controls
-$$("[data-city]").forEach(b => b.onclick = () => { if (b.dataset.city !== state.city) loadCity(b.dataset.city); });
+function renderCities() {
+  const box = $(".city");
+  box.querySelectorAll("[data-city]").forEach(b => b.remove());
+  for (const c of CITY_LIST) {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "radio"); b.dataset.city = c.code; b.textContent = c.name;
+    b.setAttribute("aria-checked", c.code === state.city);
+    b.onclick = () => { if (c.code !== state.city) loadCity(c.code); };
+    box.appendChild(b);
+  }
+  placeSlider();
+}
 $$("[data-model]").forEach(b => b.onclick = () => {
   state.model = b.dataset.model; $$("[data-model]").forEach(x => x.setAttribute("aria-checked", x === b)); update(true);
 });
@@ -648,7 +742,13 @@ $("#sheet-handle").onclick = () => {
 // ============================================================ boot
 let booted = false;
 const minShow = new Promise(res => setTimeout(res, reduceMotion ? 0 : 1600));
-Promise.all([loadCity(location.hash === "#tokyo" ? "TKY" : "NYC"), minShow]).then(() => {
+const citiesReady = fetch("data/cities.json").then(r => r.ok ? r.json() : null).then(l => { if (l?.length) CITY_LIST = l; }).catch(() => {});
+Promise.all([citiesReady.then(() => {
+  const want = Object.keys(HASH).find(k => HASH[k] && HASH[k] === location.hash.toLowerCase());
+  state.city = CITY_LIST.some(c => c.code === want) ? want : CITY_LIST[0].code;
+  renderCities();
+  return loadCity(state.city);
+}), minShow]).then(() => {
   const L = $("#loading");
   $("#loading-msg").textContent = `${model().V.toLocaleString()} places ready`;
   setTimeout(() => { L.classList.add("done"); booted = true; $("#locate").click(); }, reduceMotion ? 0 : 350);

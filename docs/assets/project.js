@@ -87,7 +87,11 @@ function lineChart(HR, keys, models) {
 const legend = models => `<p class="sub" style="font-size:13px;color:var(--ink-3);display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0">` +
   models.map(m => `<span><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col(FAMILY(m))};margin-right:5px"></span>${esc(m.replace(" (stacked)", "").replace("Bayesian hierarchical Markov", "Bayesian"))}</span>`).join("") + "</p>";
 
-$$("[data-rcity]").forEach(b => b.onclick = () => { renderResults(b.dataset.rcity); renderReplay(b.dataset.rcity); });
+function renderCityButtons(active) {
+  const box = document.querySelector(".seg.small");
+  box.innerHTML = Object.entries(RESULTS.cities).map(([c, r]) => `<button role="radio" aria-checked="${c === active}" data-rcity="${c}">${esc(r.name)}</button>`).join("");
+  $$("[data-rcity]").forEach(b => b.onclick = () => { renderResults(b.dataset.rcity); renderReplay(b.dataset.rcity); });
+}
 
 // ======================================================================= replay
 const REPLAY = {};
@@ -120,11 +124,13 @@ async function renderReplay(city, idx = 0) {
 
 // ======================================================================= boot
 (async () => {
-  const startCity = location.hash === "#tokyo" ? "TKY" : "NYC";
   RESULTS = await fetch("data/results.json").then(r => r.json());
+  const fromHash = { "#tokyo": "TKY", "#bangalore": "BLR" }[location.hash.toLowerCase()];
+  const startCity = RESULTS.cities[fromHash] ? fromHash : Object.keys(RESULTS.cities)[0];
+  renderCityButtons(startCity);
   const n = Object.values(RESULTS.cities).reduce((a, c) => a + c.dataset.checkins, 0);
   $("#n-checkins").textContent = n.toLocaleString();
   renderResults(startCity);
   renderReplay(startCity);
-  if (location.hash.length > 1 && location.hash !== "#tokyo") document.querySelector(location.hash)?.scrollIntoView();
+  if (location.hash.length > 1 && !fromHash) document.querySelector(location.hash)?.scrollIntoView();
 })();

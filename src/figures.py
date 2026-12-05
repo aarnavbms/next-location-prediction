@@ -5,7 +5,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from config import CITIES, CITY_NAME, DATA_PROC, RES_DIR, FIG_DIR
+from config import CITY_NAME, DATA_PROC, RES_DIR, FIG_DIR
+
+CITIES = ("NYC", "TKY")   # report figures compare the two TSMC2014 cities side by side
 from plotstyle import SERIES, GRAY, TEXT2, save
 
 FAM = lambda m: (SERIES[7] if ("GBDT" in m or "Ensemble" in m) else SERIES[2] if "LSTM" in m else

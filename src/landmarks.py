@@ -72,6 +72,31 @@ LANDMARKS = {
         ("Yasukuni Shrine", 35.6941, 139.7436, 250, ["shrine", "temple"]),
         ("Kabukicho", 35.6946, 139.7030, 300, ["neighborhood", "nightlife", "street"]),
     ],
+    "BLR": [
+        ("Kempegowda International Airport", 13.1986, 77.7066, 1500, ["airport"]),
+        ("KSR Bengaluru City Station", 12.9784, 77.5694, 400, ["train station", "rail", "platform"]),
+        ("Majestic Bus Station", 12.9774, 77.5726, 400, ["bus"]),
+        ("MG Road", 12.9756, 77.6066, 450, ["road", "street", "plaza", "neighborhood", "subway", "metro"]),
+        ("Brigade Road", 12.9719, 77.6070, 350, ["road", "street", "plaza", "neighborhood", "shopping"]),
+        ("Commercial Street", 12.9822, 77.6083, 350, ["road", "street", "shopping", "market", "neighborhood"]),
+        ("Cubbon Park", 12.9763, 77.5929, 900, ["park", "garden", "outdoors"]),
+        ("Lalbagh Botanical Garden", 12.9507, 77.5848, 800, ["park", "garden", "outdoors"]),
+        ("Vidhana Soudha", 12.9797, 77.5907, 350, ["government", "capitol", "historic", "landmark", "monument"]),
+        ("Bangalore Palace", 12.9987, 77.5921, 600, ["palace", "castle", "historic", "event", "landmark"]),
+        ("M. Chinnaswamy Stadium", 12.9788, 77.5996, 400, ["stadium", "cricket", "sports"]),
+        ("UB City", 12.9716, 77.5963, 300, ["mall", "shopping", "plaza", "building"]),
+        ("The Forum Mall", 12.9346, 77.6113, 400, ["mall", "shopping"]),
+        ("Phoenix Marketcity", 12.9975, 77.6966, 500, ["mall", "shopping"]),
+        ("Orion Mall", 13.0110, 77.5550, 400, ["mall", "shopping"]),
+        ("Mantri Square Mall", 12.9917, 77.5706, 400, ["mall", "shopping"]),
+        ("Garuda Mall", 12.9701, 77.6097, 300, ["mall", "shopping"]),
+        ("ISKCON Temple Bangalore", 13.0098, 77.5511, 400, ["temple", "spiritual", "hindu"]),
+        ("Bangalore Cantonment Station", 12.9932, 77.5970, 400, ["train station", "rail", "platform"]),
+        ("Yeshwanthpur Junction", 13.0233, 77.5507, 500, ["train station", "rail", "platform"]),
+        ("Christ University", 12.9343, 77.6060, 500, ["university", "college"]),
+        ("Indian Institute of Science", 13.0219, 77.5671, 900, ["university", "college", "academic"]),
+        ("Ulsoor Lake", 12.9817, 77.6230, 600, ["lake", "outdoors", "park"]),
+    ],
 }
 
 NEIGHBOURHOODS = {
@@ -100,6 +125,15 @@ NEIGHBOURHOODS = {
             "Kawasaki": (35.5313, 139.6969), "Yokohama": (35.4658, 139.6223), "Saitama": (35.8617, 139.6455),
             "Chiba": (35.6074, 140.1065), "Kita-Senju": (35.7497, 139.8049), "Kameari": (35.7662, 139.8476),
             "Machida": (35.5423, 139.4466), "Tachikawa": (35.6980, 139.4137), "Hachioji": (35.6558, 139.3389)},
+    "BLR": {"MG Road": (12.9756, 77.6066), "Indiranagar": (12.9784, 77.6408), "Koramangala": (12.9352, 77.6245),
+            "Jayanagar": (12.9250, 77.5938), "HSR Layout": (12.9116, 77.6474), "Malleshwaram": (13.0031, 77.5643),
+            "BTM Layout": (12.9166, 77.6101), "Hebbal": (13.0358, 77.5970), "Marathahalli": (12.9569, 77.7011),
+            "Whitefield": (12.9698, 77.7500), "Electronic City": (12.8452, 77.6602), "Basavanagudi": (12.9406, 77.5738),
+            "Rajajinagar": (12.9915, 77.5545), "Yelahanka": (13.1007, 77.5963), "JP Nagar": (12.9063, 77.5857),
+            "Banashankari": (12.9255, 77.5468), "Shivajinagar": (12.9857, 77.6057), "Ulsoor": (12.9817, 77.6230),
+            "Domlur": (12.9610, 77.6387), "Bellandur": (12.9256, 77.6762), "Sarjapur Road": (12.9100, 77.6850),
+            "Majestic": (12.9770, 77.5720), "Yeshwanthpur": (13.0233, 77.5507), "Hennur": (13.0358, 77.6400),
+            "KR Puram": (13.0074, 77.6950), "Airport": (13.1986, 77.7066)},
 }
 
 

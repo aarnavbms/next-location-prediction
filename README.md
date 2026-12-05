@@ -75,6 +75,20 @@ python run_all.py                    # preprocess, train, evaluate, figures, web
 python -m http.server -d docs        # open http://localhost:8000
 ```
 
+### Adding Bangalore (or another city)
+
+Bangalore is not in the NYC/Tokyo dataset. It is in the authors' global-scale dataset (33M check-ins,
+415 cities). Download that zip from the [dataset page](https://sites.google.com/site/yangdingqi/home/foursquare-dataset)
+("Global-scale Check-in Dataset", about 775 MB), then:
+
+```bash
+python scripts/extract_city.py path/to/the_downloaded.zip   # writes data/raw/dataset_TSMC2014_BLR.txt
+python run_all.py                                            # Bangalore now goes through every step
+```
+
+The extractor uses only the standard library and reads the zip without unzipping it. Bangalore landmarks and
+neighbourhoods are in `src/landmarks.py`; the website picks the city up from `docs/data/cities.json`.
+
 The count models and preprocessing are deterministic. The LSTM's dropout masks are not seeded, so a re-run
 gives slightly different LSTM, ensemble and re-ranker numbers.
 
@@ -96,6 +110,11 @@ JavaScript with no dependencies. Markov, Bayesian, LSTM and ensemble models run 
 the trip you build. The stacked re-ranker needs the server-side feature pipeline, so the site shows it
 on real held-out trips instead. `scripts/parity_test.py` checks that the browser's top-10 lists match
 Python's.
+
+Selecting a place shows photos: for landmarks, the Wikipedia article's lead image and summary; for every
+place, geotagged Wikimedia Commons photos taken near its coordinates, each credited with author and licence.
+They are fetched live from the Wikimedia APIs in the visitor's browser, so nothing is copied into the repo.
+The street map is CARTO's Voyager basemap (OpenStreetMap data).
 
 Privacy: home and residential venues are never shown and are removed from displayed predictions.
 Replay trips have no user ids or dates. Venue names are inferred from category, neighbourhood and nearby

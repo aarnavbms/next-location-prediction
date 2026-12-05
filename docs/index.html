@@ -16,6 +16,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
 <link rel="modulepreload" href="assets/models.js">
+<link rel="modulepreload" href="assets/photos.js">
+<link rel="preconnect" href="https://commons.wikimedia.org" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="preload" href="data/NYC/venues.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/maps.css">
 </head>
@@ -42,8 +45,7 @@
     </div>
     <div class="city" role="radiogroup" aria-label="City">
       <span class="slider" aria-hidden="true"></span>
-      <button type="button" role="radio" data-city="NYC" aria-checked="true">New York</button>
-      <button type="button" role="radio" data-city="TKY" aria-checked="false">Tokyo</button>
+
     </div>
     <div id="chips" class="chips" role="group" aria-label="Show only"></div>
   </div>
@@ -52,6 +54,29 @@
   <aside id="panel" class="panel" aria-label="Trip and predictions">
     <button id="sheet-handle" class="sheet-handle" type="button" aria-label="Expand panel" aria-expanded="false"><span></span></button>
     <div class="panel-scroll">
+      <section id="place" class="card place" aria-labelledby="place-name" hidden>
+        <div class="place-top">
+          <button id="place-back" class="text-btn back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.6 4.2 12l6.4 6.4 1.06-1.06-4.6-4.6H20v-1.5H7.06l4.6-4.6z"/></svg>Your trip</button>
+          <button id="place-close" class="icon-btn" type="button" aria-label="Close place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
+        </div>
+        <div class="gallery" id="gallery">
+          <div class="hero" id="hero"></div>
+          <button class="gal-nav prev" id="gal-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.6 8.2 12l6.4 6.4 1.06-1.06L10.32 12l5.34-5.34z"/></svg></button>
+          <button class="gal-nav next" id="gal-next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 5.6 15.8 12l-6.4 6.4-1.06-1.06L13.68 12 8.34 6.66z"/></svg></button>
+          <span class="gal-count" id="gal-count"></span>
+        </div>
+        <div class="thumbs" id="thumbs" role="listbox" aria-label="Photos"></div>
+        <p class="credit" id="credit"></p>
+        <div class="card-body place-body">
+          <div class="place-cat" id="place-cat"></div>
+          <h2 id="place-name" class="place-name"></h2>
+          <p class="place-meta" id="place-meta"></p>
+          <button id="place-add" class="btn primary" type="button"></button>
+          <div id="place-wiki" class="place-wiki"></div>
+          <p class="place-note" id="place-note"></p>
+        </div>
+      </section>
+
       <section class="card" aria-labelledby="trip-h">
         <div class="card-h">
           <h2 id="trip-h" class="card-title">Your trip</h2>
@@ -126,6 +151,11 @@
   </div>
 
   <div id="toast" class="toast" role="status" hidden></div>
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Photo" hidden>
+    <img id="lb-img" alt="">
+    <p id="lb-cap"></p>
+    <button id="lb-close" class="icon-btn" type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
+  </div>
   <div id="loading" class="loading" role="status">
     <div class="ld-label">Next-location prediction</div>
     <h1>Where will they<br><em>go next?</em></h1>
@@ -152,7 +182,7 @@
     <hr>
     <h3>Using the map</h3>
     <ul class="howto">
-      <li>Select a place, then add it to your trip.</li>
+      <li>Select a place to see photos of it and around it, then add it to your trip.</li>
       <li>Numbered pins are the predicted next stops, best first. Select one in the list to go there.</li>
       <li>Change the day, start time or model and watch the ranking move.</li>
     </ul>

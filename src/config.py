@@ -11,10 +11,13 @@ WEB_DATA = ROOT / "docs" / "data"
 for d in (DATA_RAW, DATA_PROC, FIG_DIR, RES_DIR, WEB_DATA):
     d.mkdir(parents=True, exist_ok=True)
 
-CITIES = ("NYC", "TKY")
-CITY_NAME = {"NYC": "New York", "TKY": "Tokyo"}
-RAW_FILES = {c: DATA_RAW / f"dataset_TSMC2014_{c}.txt" for c in CITIES}
+CITY_NAME = {"NYC": "New York", "TKY": "Tokyo", "BLR": "Bangalore"}
+RAW_FILES = {c: DATA_RAW / f"dataset_TSMC2014_{c}.txt" for c in CITY_NAME}
 RAW_MD5 = {"NYC": "68b4d55f38c0b400a360dba71dee2edf", "TKY": "75d0903093c92615e2602347c551fd1d"}
+# NYC and Tokyo come from TSMC2014 (downloaded automatically). Bangalore is cut from the global-scale dataset
+# with scripts/extract_city.py and joins every step once data/raw/dataset_TSMC2014_BLR.txt exists.
+CITIES = tuple(c for c in CITY_NAME if c in RAW_MD5 or RAW_FILES[c].exists())
+RAW_ENCODING = {"NYC": "latin-1", "TKY": "latin-1", "BLR": "utf-8"}
 RAW_COLUMNS = ["userId", "venueId", "venueCategoryId", "venueCategory",
                "latitude", "longitude", "timezoneOffset", "utcTimestamp"]
 

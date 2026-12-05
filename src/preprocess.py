@@ -16,7 +16,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from config import (RAW_FILES, RAW_COLUMNS, DATA_PROC, CITIES, MIN_USER_CHECKINS, MIN_VENUE_CHECKINS,
+from config import (RAW_FILES, RAW_COLUMNS, RAW_ENCODING, DATA_PROC, CITIES, MIN_USER_CHECKINS, MIN_VENUE_CHECKINS,
                     DEDUP_MINUTES, SESSION_GAP_HOURS, TEST_FRACTION, VAL_FRACTION)
 from landmarks import name_venues
 
@@ -30,7 +30,8 @@ def city_dir(city):
 
 
 def load_raw(city):
-    df = pd.read_csv(RAW_FILES[city], sep="\t", header=None, names=RAW_COLUMNS, encoding="latin-1")
+    df = pd.read_csv(RAW_FILES[city], sep="\t", header=None, names=RAW_COLUMNS, encoding=RAW_ENCODING[city],
+                     dtype=None if city in ("NYC", "TKY") else {"userId": str, "venueId": str, "venueCategoryId": str})
     df["venueCategory"] = df["venueCategory"].str.replace(r"\s+", " ", regex=True).str.strip()
     df["utc"] = pd.to_datetime(df["utcTimestamp"], format="%a %b %d %H:%M:%S +0000 %Y")
     df["local"] = df["utc"] + pd.to_timedelta(df["timezoneOffset"], unit="m")

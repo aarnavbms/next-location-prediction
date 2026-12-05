@@ -173,7 +173,10 @@ def results_json():
             lstm_curve=pd.read_csv(rd / "lstm_history_val.csv").round(4).to_dict("records"),
             segments=seg, by_hour=hour)
     json.dump(res, open(WEB_DATA / "results.json", "w"), indent=1, default=float)
-    print("wrote results.json")
+    # the map builds its city switch from this list
+    cities = [dict(code=c, name=CITY_NAME[c]) for c in CITIES if (WEB_DATA / c / "meta.json").exists()]
+    json.dump(cities, open(WEB_DATA / "cities.json", "w"), indent=1)
+    print("wrote results.json and cities.json:", [c["code"] for c in cities])
 
 
 if __name__ == "__main__":

@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+from config import CITIES  # noqa: E402  (includes Bangalore once scripts/extract_city.py has run)
 
 
 def step(title, *cmd, cwd=ROOT / "src"):
@@ -14,7 +16,7 @@ def step(title, *cmd, cwd=ROOT / "src"):
 if __name__ == "__main__":
     step("Download / verify data", "scripts/download_data.py", cwd=ROOT)
     step("Preprocess", "preprocess.py")
-    for city in ("NYC", "TKY"):
+    for city in CITIES:
         step(f"Train, tune and evaluate: {city}", "experiments.py", "--city", city)
     step("Figures", "figures.py")
     step("Export to website", "export_web.py")
