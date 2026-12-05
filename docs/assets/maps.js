@@ -67,11 +67,18 @@ const state = { city: "NYC", models: {}, trip: [], model: "ensemble", start: 10,
   selected: -1, hl: -1 };
 
 // ============================================================ map
+// Street tiles that need no API key. If the first provider fails to load, the map switches to the next one.
+const TILES = [
+  { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+    attrib: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  { url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
+    attrib: 'Tiles © <a href="https://www.esri.com">Esri</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+];
 class MapView {
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext("2d");
     this.z = 12; this.cx = 0; this.cy = 0;                 // centre in world pixels at zoom z
-    this.tiles = new Map(); this.hover = -1; this.city = null; this.raf = 0;
+    this.tiles = new Map(); this.okBy = {}; this.failBy = {}; this.hover = -1; this.city = null; this.raf = 0;
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     this.resize(); this.bind();
   }
@@ -128,18 +135,23 @@ class MapView {
 
   // ------------------------------------------------ tiles (with parent-tile fallback while loading)
   tile(z, x, y) {
-    const key = `${z}/${x}/${y}`;
+    const pv = this.provider || 0, key = `${pv}/${z}/${x}/${y}`;
     let img = this.tiles.get(key);
     if (img) { this.tiles.delete(key); this.tiles.set(key, img); return img; }   // LRU touch
-    img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
-    img.onload = () => { img.ok = true; this.tilesOk = true; this.draw(); };
-    img.onerror = () => { img.failed = true; this.tileFails = (this.tileFails || 0) + 1; tileWarning(); };
-    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
+    img = new Image(); img.decoding = "async";      // no crossOrigin: the canvas is never read back, so tainting is fine
+    img.onload = () => { img.ok = true; this.okBy[pv] = true; this.draw(); };
+    img.onerror = () => {
+      img.failed = true; this.failBy[pv] = (this.failBy[pv] || 0) + 1;
+      if (!this.okBy[pv] && this.failBy[pv] >= 8 && pv + 1 < TILES.length) {   // provider is down or blocked: try the next
+        this.provider = pv + 1; this.tiles.clear(); $(".attrib .tiles").innerHTML = TILES[this.provider].attrib; this.draw();
+      } else if (!this.okBy[pv] && this.failBy[pv] >= 8) tileWarning();
+    };
+    img.src = TILES[pv].url(z, x, y);
     this.tiles.set(key, img);
     if (this.tiles.size > 400) { const old = this.tiles.keys().next().value; const o = this.tiles.get(old); o.src = ""; this.tiles.delete(old); }
     return img;
   }
-  peek(z, x, y) { const i = this.tiles.get(`${z}/${x}/${y}`); return i && i.ok ? i : null; }
+  peek(z, x, y) { const i = this.tiles.get(`${this.provider || 0}/${z}/${x}/${y}`); return i && i.ok ? i : null; }
   drawTiles() {
     const c = this.ctx, zi = Math.max(0, Math.round(this.z)), ts = 256 * 2 ** (this.z - zi), n = 2 ** zi;
     const ox = this.cx - this.w / 2, oy = this.cy - this.h / 2;
@@ -163,7 +175,7 @@ class MapView {
     if (!this.w) return;
     const c = this.ctx;
     c.fillStyle = "#F2ECDF"; c.fillRect(0, 0, this.w, this.h);
-    c.filter = "sepia(.16) saturate(.92) contrast(1.04)"; this.drawTiles(); c.filter = "none";
+    c.filter = "sepia(.22) saturate(.8) brightness(1.03)"; this.drawTiles(); c.filter = "none";
     if (this.city) this.drawData();
     placePopup();
   }
@@ -426,7 +438,7 @@ function addStop(v) {
 const gal = { items: [], i: 0 };
 let tileWarned = false;
 function tileWarning() {
-  if (tileWarned || map.tilesOk || (map.tileFails || 0) < 12) return;
+  if (tileWarned) return;
   tileWarned = true;
   toast("The street map couldn't load on this page. Open the GitHub Pages link to see the roads.");
 }

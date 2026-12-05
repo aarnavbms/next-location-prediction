@@ -103,7 +103,7 @@ Python's.
 Selecting a place shows photos: for landmarks, the Wikipedia article's lead image and summary; for every
 place, geotagged Wikimedia Commons photos taken near its coordinates, each credited with author and licence.
 They are fetched live from the Wikimedia APIs in the visitor's browser, so nothing is copied into the repo.
-The street map is CARTO's Voyager basemap (OpenStreetMap data).
+The street map uses OpenStreetMap's standard tiles (no API key), with Esri World Street Map as an automatic fallback.
 
 Privacy: home and residential venues are never shown and are removed from displayed predictions.
 Replay trips have no user ids or dates. Venue names are inferred from category, neighbourhood and nearby
