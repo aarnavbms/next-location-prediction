@@ -185,3 +185,7 @@ td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; m
   .top nav a:not(#code-link) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* project page hero */
+.hero { max-width: 1120px; margin: 0 auto; padding: 56px 24px 0; }
+.hero h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 800; }

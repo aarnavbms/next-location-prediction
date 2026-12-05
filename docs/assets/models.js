@@ -30,14 +30,38 @@ export class CityModel {
     return new CityModel(meta, venues, crowd, lstm);
   }
 
+  // Staged loading for the website: map + Bayesian/Markov first, the LSTM weights after.
+  static async loadBase(base) {
+    const [meta, venues, crowd] = await Promise.all([
+      fetch(`${base}/meta.json`).then(r => r.json()),
+      fetch(`${base}/venues.json`).then(r => r.json()),
+      loadBin(`${base}/crowd`),
+    ]);
+    const m = new CityModel(meta, venues, crowd, null);
+    m.base = base;
+    return m;
+  }
+
+  loadLSTM() {
+    if (!this._lstmP) this._lstmP = loadBin(`${this.base}/lstm`).then(buf => this.attachLSTM(buf));
+    return this._lstmP;
+  }
+
+  attachLSTM(buf) {
+    const ll = this.meta.lstm_layout;
+    this.L = {};
+    for (const k of Object.keys(ll)) this.L[k] = view(buf, ll[k]);
+    this.hasLSTM = true;
+  }
+
   constructor(meta, venues, crowdBuf, lstmBuf) {
     this.meta = meta; this.venues = venues; this.V = meta.V;
-    const cl = meta.crowd_layout, ll = meta.lstm_layout;
+    const cl = meta.crowd_layout;
     this.T = { indptr: view(crowdBuf, cl.T_indptr), indices: view(crowdBuf, cl.T_indices), counts: view(crowdBuf, cl.T_counts) };
     this.pop = view(crowdBuf, cl.pop);
     this.popHour = view(crowdBuf, cl.pop_hour);
-    this.L = {};
-    for (const k of Object.keys(ll)) this.L[k] = view(lstmBuf, ll[k]);
+    this.hasLSTM = false;
+    if (lstmBuf) this.attachLSTM(lstmBuf);
     this.cfg = meta.lstm;
     this.private = Uint8Array.from(venues.private);
   }

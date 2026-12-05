@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Stop: results, method and real trips</title>
+<meta name="description" content="Next-location prediction on 592k real Foursquare check-ins from New York and Tokyo: Markov, Bayesian, LSTM and a stacked gradient-boosted re-ranker, with a live in-browser demo.">
+<meta property="og:title" content="Next Stop: predicting where people check in next">
+<meta property="og:description" content="Twelve next-location models on 592k real Foursquare check-ins, running live in your browser.">
+<meta property="og:image" content="https://aarnavbms.github.io/next-location-prediction/assets/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>Next Stop</a>
+  <nav aria-label="Sections">
+    <a href="index.html">Map demo</a>
+    <a href="#results">Results</a>
+    <a href="#method">How it works</a>
+    <a href="#replay">Real trips</a>
+    <a id="code-link" href="https://github.com/aarnavbms/next-location-prediction">Code</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Next Stop: the project behind the map</h1>
+  <p class="lead">Twelve next-location models trained on <strong id="n-checkins">592,649</strong> real Foursquare check-ins from New York and Tokyo,
+    evaluated on a later time period they never saw. <a href="index.html">Open the map demo</a>.</p>
+</section>
+
+<section id="results" class="section" aria-labelledby="results-title">
+  <div class="section-head">
+    <h2 id="results-title">Results on the held-out test period</h2>
+    <div class="seg small" role="radiogroup" aria-label="City for results">
+      <button role="radio" aria-checked="true" data-rcity="NYC">New York</button>
+      <button role="radio" aria-checked="false" data-rcity="TKY">Tokyo</button>
+    </div>
+  </div>
+  <p id="results-lead" class="lead"></p>
+  <figure class="chart-fig">
+    <div id="chart-models" class="chart"></div>
+    <figcaption id="cap-models"></figcaption>
+  </figure>
+  <div class="table-wrap"><table id="tbl-models"></table></div>
+
+  <div class="insights">
+    <article>
+      <h3>Revisits are easy, discoveries are hard</h3>
+      <p id="txt-seg"></p>
+      <div id="chart-seg" class="chart"></div>
+    </article>
+    <article>
+      <h3>What the re-ranker relies on</h3>
+      <p id="txt-abl"></p>
+      <div id="chart-abl" class="chart"></div>
+    </article>
+    <article>
+      <h3>Accuracy through the day</h3>
+      <p id="txt-hour"></p>
+      <div id="chart-hour" class="chart"></div>
+    </article>
+  </div>
+</section>
+
+<section id="method" class="section" aria-labelledby="method-title">
+  <h2 id="method-title">How it works</h2>
+  <p class="lead">One pipeline per city, from raw check-ins to a ranked list of venues. Every step runs in pandas here and
+    in PySpark for the 33-million-check-in global dataset.</p>
+  <ol class="line" aria-label="Pipeline">
+    <li><h3>Raw data</h3><p>Foursquare TSMC2014: user, venue, category, coordinates, time. 801k rows.</p></li>
+    <li><h3>Clean</h3><p>Merge repeat check-ins within 10 minutes. Drop venues and users with fewer than 10 visits.</p></li>
+    <li><h3>Trajectories</h3><p>Cut each user's history at gaps over 24 hours. Every consecutive pair becomes one prediction.</p></li>
+    <li><h3>Split by time</h3><p>Train, then validation, then the last 20% of time as test. No future data leaks backwards.</p></li>
+    <li><h3>Generate candidates</h3><p>Markov chains, a hierarchical Bayesian model and an LSTM each rank every venue.</p></li>
+    <li><h3>Re-rank</h3><p>Gradient-boosted trees score the top 60 candidates using 39 features.</p></li>
+    <li><h3>Evaluate</h3><p>Accuracy@K, MRR and NDCG over all venues in the city, on 82k test predictions.</p></li>
+  </ol>
+
+  <div class="models">
+    <article class="m-markov"><h3>Markov chains</h3>
+      <p>Count how often people go from place A to place B. First and second order, with back-off to popularity.</p></article>
+    <article class="m-bayes"><h3>Hierarchical Bayesian</h3>
+      <p>Three nested Dirichlet priors: time-of-day popularity, then crowd transitions, then the user's own
+        habits with time decay. Sparse users fall back to the crowd smoothly. Priors tuned by empirical Bayes.</p></article>
+    <article class="m-neural"><h3>LSTM with a copy gate</h3>
+      <p>Written from scratch in NumPy with hand-derived backpropagation. A learned gate decides when to
+        copy from the user's history (most trips are revisits) and when to explore.</p></article>
+    <article class="m-hybrid"><h3>Stacked re-ranker</h3>
+      <p>Two-stage recommender: the models above propose candidates and a gradient-boosted tree ranks them
+        with user, venue, distance and time features. Trained on the validation period only.</p></article>
+  </div>
+</section>
+
+<section id="replay" class="section" aria-labelledby="replay-title">
+  <div class="section-head">
+    <h2 id="replay-title">Real trips from the test period</h2>
+    <label class="replay-pick">Trip <select id="replay-sel"></select></label>
+  </div>
+  <p class="lead">Anonymised trips the models never saw. Each step shows the stacked re-ranker's top 5 and the rank
+    each model gave the place the person actually went to.</p>
+  <div class="replay">
+    <svg id="replay-map" viewBox="0 0 360 360" role="img" aria-label="Map of the selected trip"></svg>
+    <ol id="replay-steps" class="replay-steps"></ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>Data: Dingqi Yang, Daqing Zhang, Vincent W. Zheng, Zhiyong Yu. Modeling user activity preference by leveraging
+    user spatial temporal characteristics in LBSNs. IEEE Trans. on Systems, Man, and Cybernetics: Systems, 45(1), 2015.</p>
+  <p>Built as a Big Data Analytics project. Source code and full report on <a id="code-link-2" href="https://github.com/aarnavbms/next-location-prediction">GitHub</a>.</p>
+</footer>
+
+<script type="module" src="assets/project.js"></script>
+</body>
+</html>
