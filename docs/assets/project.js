@@ -1,4 +1,4 @@
-import { CityModel } from "./models.js";
+import { CityModel } from "./models.js?v=9fc84d2";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];

@@ -1,6 +1,6 @@
 // Next Stop: map app. Canvas web-mercator map, category-coloured places, trip route and predicted-stop pins.
-import { CityModel } from "./models.js";
-import { placeMedia } from "./photos.js";
+import { CityModel } from "./models.js?v=9fc84d2";
+import { placeMedia } from "./photos.js?v=9fc84d2";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
