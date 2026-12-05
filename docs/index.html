@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Next Stop: predict where people go next in New York and Tokyo</title>
 <meta name="description" content="A map that predicts your next stop. Models trained on 592k real Foursquare check-ins from New York and Tokyo (Markov, Bayesian, LSTM, ensemble), running live in your browser.">
-<meta name="theme-color" content="#0b0c0a">
+<meta name="theme-color" content="#FDFAF5">
 <meta property="og:title" content="Next Stop: predict where people go next">
 <meta property="og:description" content="Pick places on the map and watch Markov, Bayesian and LSTM models trained on 592k real check-ins predict your next stop.">
 <meta property="og:image" content="https://aarnavbms.github.io/next-location-prediction/assets/screenshot.png">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://b.basemaps.cartocdn.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
 <link rel="modulepreload" href="assets/models.js">
 <link rel="preload" href="data/NYC/venues.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/maps.css">
@@ -27,11 +27,11 @@
     <div id="tip" class="tip" hidden></div>
   </div>
 
-  <!-- top: search + city + category filters -->
+  <!-- top: search, city, category filters -->
   <div class="topbar">
     <div class="searchbox" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="sugg">
       <button id="menu-btn" class="icon-btn" type="button" aria-label="Open menu" aria-controls="drawer">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v1.5H3zm0 5.25h18v1.5H3zm0 5.25h12v1.5H3z"/></svg>
       </button>
       <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search places in New York" aria-label="Search places" aria-autocomplete="list" aria-controls="sugg">
       <button id="q-clear" class="icon-btn" type="button" aria-label="Clear search" hidden>
@@ -52,75 +52,87 @@
   <aside id="panel" class="panel" aria-label="Trip and predictions">
     <button id="sheet-handle" class="sheet-handle" type="button" aria-label="Expand panel" aria-expanded="false"><span></span></button>
     <div class="panel-scroll">
-      <section class="card trip-card" aria-labelledby="trip-h">
+      <section class="card" aria-labelledby="trip-h">
         <div class="card-h">
-          <h2 id="trip-h">Your trip</h2>
+          <h2 id="trip-h" class="card-title">Your trip</h2>
           <button id="clear" class="text-btn" type="button">Clear</button>
         </div>
-        <ol id="trip" class="timeline" aria-live="polite"></ol>
-        <div id="trip-empty" class="empty" hidden>
-          <p>Choose a place on the map or search for one to start. Popular starts:</p>
-          <div id="starts" class="start-chips"></div>
-        </div>
-        <div class="when">
-          <div class="seg" role="radiogroup" aria-label="Day">
-            <button type="button" role="radio" data-day="0" aria-checked="true">Weekday</button>
-            <button type="button" role="radio" data-day="1" aria-checked="false">Weekend</button>
+        <div class="card-body">
+          <ol id="trip" class="timeline" aria-live="polite"></ol>
+          <div id="trip-empty" class="empty" hidden>
+            <p>Choose a place on the map or search for one to begin. A few well-loved starts:</p>
+            <div id="starts" class="start-chips"></div>
           </div>
-          <label class="sel">Start <select id="start-hour"></select></label>
+          <div class="when">
+            <div class="seg" role="radiogroup" aria-label="Day">
+              <button type="button" role="radio" data-day="0" aria-checked="true">Weekday</button>
+              <button type="button" role="radio" data-day="1" aria-checked="false">Weekend</button>
+            </div>
+            <label class="sel">Start <select id="start-hour"></select></label>
+          </div>
         </div>
       </section>
 
-      <section class="card preds-card" aria-labelledby="preds-h">
+      <section class="card" aria-labelledby="preds-h">
         <div class="card-h">
-          <h2 id="preds-h">Next stop</h2>
+          <h2 id="preds-h" class="card-title">Where next</h2>
           <label class="sel">In <select id="gap" aria-label="Time until the next stop">
             <option value="0.5">30 min</option><option value="1" selected>1 hour</option>
             <option value="2">2 hours</option><option value="4">4 hours</option></select></label>
         </div>
-        <div class="models" role="radiogroup" aria-label="Prediction model">
-          <button type="button" role="radio" data-model="ensemble" aria-checked="true">Best</button>
-          <button type="button" role="radio" data-model="lstm" aria-checked="false">LSTM</button>
-          <button type="button" role="radio" data-model="bayes" aria-checked="false">Bayesian</button>
-          <button type="button" role="radio" data-model="markov" aria-checked="false">Markov</button>
+        <div class="card-body">
+          <div class="models" role="radiogroup" aria-label="Prediction model">
+            <button type="button" role="radio" data-model="ensemble" aria-checked="true">Ensemble</button>
+            <button type="button" role="radio" data-model="lstm" aria-checked="false">LSTM</button>
+            <button type="button" role="radio" data-model="bayes" aria-checked="false">Bayesian</button>
+            <button type="button" role="radio" data-model="markov" aria-checked="false">Markov</button>
+          </div>
+          <p id="model-note" class="model-note"></p>
+          <ol id="preds" class="preds"></ol>
+          <p id="preds-empty" class="muted">Add a stop and the predictions appear here.</p>
         </div>
-        <p id="model-note" class="model-note"></p>
-        <ol id="preds" class="preds"></ol>
-        <p id="preds-empty" class="muted">Add a stop and predictions appear here.</p>
       </section>
 
       <section class="card about-card">
-        <p>Trained on <b id="n-checkins">592,649</b> real Foursquare check-ins. Runs entirely in your browser, no server.
-          On trips it never saw, the project's best model (a stacked re-ranker) puts the right place first <b>35%</b> of the time in New York, and in its top 10 <b>75%</b> of the time, out of 5,113 places.</p>
-        <p><a href="project.html#results">See all results</a> · <a href="project.html#method">How it works</a> · <a href="project.html#replay">Real trips</a></p>
+        <div class="card-body">
+          <div class="eyebrow">Best model on unseen trips · New York</div>
+          <div class="big">35<sup>%</sup><small>right first time</small></div>
+          <p>A stacked re-ranker over Markov, Bayesian and LSTM models picks the exact place out of 5,113, and has it in its top ten 75% of the time.
+            Trained on <span id="n-checkins">592,649</span> real Foursquare check-ins. Everything on this page runs in your browser.</p>
+          <div class="links"><a href="project.html#results">All results</a><a href="project.html#method">How it works</a><a href="project.html#replay">Real trips</a></div>
+        </div>
       </section>
     </div>
   </aside>
+
+  <div class="telemetry" aria-label="Trip summary">
+    <div class="grid">
+      <div><b id="tm-stops">0</b><span>Stops</span></div>
+      <div><b id="tm-dist">0 km</b><span>Distance</span></div>
+      <div><b id="tm-next">--:--</b><span>Next at</span></div>
+      <div><b id="tm-p1">--</b><span>Top pick</span></div>
+      <div><b id="tm-ms">-- ms</b><span>Compute</span></div>
+    </div>
+  </div>
 
   <div class="mapctl">
     <button id="locate" type="button" aria-label="Show my trip" title="Show my trip">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v3.1A7 7 0 0 1 18.9 11H22v2h-3.1A7 7 0 0 1 13 18.9V22h-2v-3.1A7 7 0 0 1 5.1 13H2v-2h3.1A7 7 0 0 1 11 5.1zm1 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>
     </button>
     <div class="zoom">
-      <button id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
-      <button id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v2H5z"/></svg></button>
+      <button id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.25 5h1.5v6.25H19v1.5h-6.25V19h-1.5v-6.25H5v-1.5h6.25z"/></svg></button>
+      <button id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11.25h14v1.5H5z"/></svg></button>
     </div>
   </div>
 
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="loading" class="loading" role="status">
-    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <p>Where do they<br><em>go next?</em></p>
-    <small id="loading-msg">Loading 592,649 check-ins</small>
+    <div class="ld-label">Next-location prediction</div>
+    <h1>Where will they<br><em>go next?</em></h1>
+    <span class="ld-orn" aria-hidden="true">✦</span>
+    <div class="ld-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="ld-msg" id="loading-msg">Loading the venues…</div>
   </div>
-  <div class="telemetry" aria-label="Trip telemetry">
-    <div><span>Stops</span><b id="tm-stops">0</b></div>
-    <div><span>Distance</span><b id="tm-dist">0 km</b></div>
-    <div><span>Next at</span><b id="tm-next">--:--</b></div>
-    <div><span>P1 chance</span><b id="tm-p1">--</b></div>
-    <div><span>Compute</span><b id="tm-ms">-- ms</b></div>
-  </div>
-  <div id="cursor" class="cursor off" aria-hidden="true"><span>Select</span></div>
   <p class="attrib">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a> · Data: Yang et al. 2015</p>
 
   <!-- menu drawer -->
@@ -132,20 +144,23 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
       </button>
     </div>
-    <p class="drawer-sub">Next-location prediction on real Foursquare check-ins. A Big Data Analytics project.</p>
+    <p class="drawer-sub">Next-location prediction on real Foursquare check-ins from New York and Tokyo. A Big Data Analytics project.</p>
     <a href="project.html#results">Model results</a>
     <a href="project.html#method">How the models work</a>
     <a href="project.html#replay">Replay real trips</a>
-    <a href="https://github.com/aarnavbms/next-location-prediction">Source code on GitHub</a>
+    <a href="https://github.com/aarnavbms/next-location-prediction">Source code</a>
     <hr>
-    <h3>How to use the map</h3>
+    <h3>Using the map</h3>
     <ul class="howto">
-      <li>Select a place, then <b>Add to trip</b>.</li>
-      <li>Lime pins are the predicted next stops, ranked like a timing tower. Select one in the list to go there.</li>
-      <li>Change the day, start time or model to see how predictions shift.</li>
+      <li>Select a place, then add it to your trip.</li>
+      <li>Numbered pins are the predicted next stops, best first. Select one in the list to go there.</li>
+      <li>Change the day, start time or model and watch the ranking move.</li>
     </ul>
   </nav>
 </div>
+<div class="grain" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"><span>Select</span></div>
 <script type="module" src="assets/maps.js"></script>
 </body>
 </html>

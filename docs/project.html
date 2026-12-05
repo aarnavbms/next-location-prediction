@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0b0c0a">
+<meta name="theme-color" content="#FDFAF5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Next Stop: results, method and real trips</title>
 <meta name="description" content="Next-location prediction on 592k real Foursquare check-ins from New York and Tokyo: Markov, Bayesian, LSTM and a stacked gradient-boosted re-ranker, with a live in-browser demo.">
@@ -12,27 +12,29 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span>Next Stop</a>
   <nav aria-label="Sections">
-    <a href="index.html">Map demo</a>
+    <a href="index.html">Map</a>
     <a href="#results">Results</a>
     <a href="#method">How it works</a>
     <a href="#replay">Real trips</a>
-    <a id="code-link" href="https://github.com/aarnavbms/next-location-prediction">Code</a>
+    <a id="code-link" href="https://github.com/aarnavbms/next-location-prediction">Source code</a>
   </nav>
 </header>
 
 <main>
 <section class="hero">
-  <h1>The models<br>behind <em>the map</em></h1>
-  <p class="lead">Twelve next-location models trained on <strong id="n-checkins">592,649</strong> real Foursquare check-ins from New York and Tokyo,
-    evaluated on a later time period they never saw. <a href="index.html">Open the map demo</a>.</p>
+  <div class="hero-label">The project behind the map</div>
+  <h1>Twelve models,<br>one question: <em>where next?</em></h1>
+  <p class="lead">Every model here was trained on <strong id="n-checkins">592,649</strong> real Foursquare check-ins from New York and Tokyo,
+    then tested on a later stretch of time it had never seen. <a href="index.html">Open the map</a> to try them yourself.</p>
 </section>
+<div class="gold-rule" aria-hidden="true"><i></i><span>✦</span><i></i></div>
 
 <section id="results" class="section" aria-labelledby="results-title">
   <div class="section-head">

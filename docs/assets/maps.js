@@ -29,22 +29,22 @@ const ICON = {
 };
 // order matters: first match wins
 const GROUPS = [
-  ["transit", "Transit", "#6fa8dc", /Station|Subway|Bus|Airport|Train|Rail|Ferry|Road|Bridge|Taxi|Platform|Travel|Highway|Parking|Gas|Boat/],
-  ["cafe", "Coffee", "#d39b62", /Coffee|Café|Cafe|Tea|Bakery|Donut|Dessert|Ice Cream|Bagel|Cupcake|Juice/],
-  ["bar", "Bars", "#b98ae6", /\bBar\b|Bar$|Pub|Brewery|Beer|Wine|Nightlife|Lounge|Nightclub|Sake|Karaoke|Speakeasy/],
-  ["hotel", "Hotels", "#e889b6", /Hotel|Hostel|Motel|Bed & Breakfast/],
-  ["home", "Homes", "#8b9184", /Home|Residential|Apartment|Housing|Neighborhood|\bCity\b|Town|Village/],
-  ["shop", "Shopping", "#6f9cf2", /Store|Shop|Mall|Market|Boutique|Convenience|Pharmacy|Drugstore|Salon|Barbershop|Arcade$/],
-  ["food", "Food", "#ff9a4d", /Restaurant|Food|Joint|Place|Pizza|Diner|Deli|Ramen|Noodle|Sushi|Steak|Burger|Snack|Dumpling|Bistro|Taco|Burrito|Breakfast|Cafeteria|Gastropub|Udon|Soba|Tempura|Yakitori|BBQ|Fried/],
-  ["gym", "Fitness", "#4cc9bd", /Gym|Fitness|Yoga|Pool|Sports|Athletic|Tennis|Golf|Martial|Track|Climbing/],
-  ["edu", "Schools", "#9d8cf0", /College|University|School|Library|Academic|Student/],
-  ["health", "Health", "#ff6f61", /Medical|Hospital|Doctor|Dentist|Clinic|Health|Spa|Emergency/],
-  ["park", "Parks", "#5cc483", /Park|Outdoors|Garden|Beach|Plaza|River|Lake|Scenic|Trail|Playground|Field|Harbor|Mountain|Pier|Bay/],
-  ["sights", "Sights", "#e8c15a", /Shrine|Temple|Church|Museum|Historic|Monument|Landmark|Art|Gallery|Castle|Mosque|Spiritual|Tower|Zoo|Aquarium|Synagogue|Cemetery/],
-  ["fun", "Fun", "#ff7fb6", /Theater|Cinema|Movie|Music|Concert|Stadium|Arena|Arcade|Entertainment|Event|Hall|Bowling|Casino|Comedy|Pool Hall|Game/],
-  ["work", "Work", "#a3aab5", /Office|Building|Government|Bank|Conference|Convention|Post Office|Factory|Tech|Startup|Coworking|Court/],
+  ["transit", "Transit", "#4A6E9A", /Station|Subway|Bus|Airport|Train|Rail|Ferry|Road|Bridge|Taxi|Platform|Travel|Highway|Parking|Gas|Boat/],
+  ["cafe", "Coffee", "#8C5A3C", /Coffee|Café|Cafe|Tea|Bakery|Donut|Dessert|Ice Cream|Bagel|Cupcake|Juice/],
+  ["bar", "Bars", "#7D4E7A", /\bBar\b|Bar$|Pub|Brewery|Beer|Wine|Nightlife|Lounge|Nightclub|Sake|Karaoke|Speakeasy/],
+  ["hotel", "Hotels", "#B0607E", /Hotel|Hostel|Motel|Bed & Breakfast/],
+  ["home", "Homes", "#A69B86", /Home|Residential|Apartment|Housing|Neighborhood|\bCity\b|Town|Village/],
+  ["shop", "Shopping", "#3F8A8C", /Store|Shop|Mall|Market|Boutique|Convenience|Pharmacy|Drugstore|Salon|Barbershop|Arcade$/],
+  ["food", "Food", "#B5613A", /Restaurant|Food|Joint|Place|Pizza|Diner|Deli|Ramen|Noodle|Sushi|Steak|Burger|Snack|Dumpling|Bistro|Taco|Burrito|Breakfast|Cafeteria|Gastropub|Udon|Soba|Tempura|Yakitori|BBQ|Fried/],
+  ["gym", "Fitness", "#5F8F7A", /Gym|Fitness|Yoga|Pool|Sports|Athletic|Tennis|Golf|Martial|Track|Climbing/],
+  ["edu", "Schools", "#6B5B95", /College|University|School|Library|Academic|Student/],
+  ["health", "Health", "#B85050", /Medical|Hospital|Doctor|Dentist|Clinic|Health|Spa|Emergency/],
+  ["park", "Parks", "#7A9E82", /Park|Outdoors|Garden|Beach|Plaza|River|Lake|Scenic|Trail|Playground|Field|Harbor|Mountain|Pier|Bay/],
+  ["sights", "Sights", "#C9962A", /Shrine|Temple|Church|Museum|Historic|Monument|Landmark|Art|Gallery|Castle|Mosque|Spiritual|Tower|Zoo|Aquarium|Synagogue|Cemetery/],
+  ["fun", "Fun", "#A8507A", /Theater|Cinema|Movie|Music|Concert|Stadium|Arena|Arcade|Entertainment|Event|Hall|Bowling|Casino|Comedy|Pool Hall|Game/],
+  ["work", "Work", "#8C7B62", /Office|Building|Government|Bank|Conference|Convention|Post Office|Factory|Tech|Startup|Coworking|Court/],
 ];
-const GROUP_INFO = Object.fromEntries([...GROUPS.map(g => [g[0], { label: g[1], color: g[2] }]), ["other", { label: "Other", color: "#9aa092" }]]);
+const GROUP_INFO = Object.fromEntries([...GROUPS.map(g => [g[0], { label: g[1], color: g[2] }]), ["other", { label: "Other", color: "#A69B86" }]]);
 const groupOf = cat => (GROUPS.find(g => g[3].test(cat)) || ["other"])[0];
 const PATH = Object.fromEntries(Object.entries(ICON).map(([k, d]) => [k, new Path2D(d)]));
 const iconSvg = (g, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" style="--c:${GROUP_INFO[g].color}"><path d="${ICON[g]}"/></svg>`;
@@ -130,7 +130,7 @@ class MapView {
     img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
     img.onload = () => { img.ok = true; this.draw(); };
     img.onerror = () => { img.failed = true; };
-    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
+    img.src = `https://${"abcd"[(x + y) % 4]}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}${this.dpr > 1 ? "@2x" : ""}.png`;
     this.tiles.set(key, img);
     if (this.tiles.size > 400) { const old = this.tiles.keys().next().value; const o = this.tiles.get(old); o.src = ""; this.tiles.delete(old); }
     return img;
@@ -158,8 +158,8 @@ class MapView {
   drawNow() {
     if (!this.w) return;
     const c = this.ctx;
-    c.fillStyle = "#11130f"; c.fillRect(0, 0, this.w, this.h);
-    this.drawTiles();
+    c.fillStyle = "#F2ECDF"; c.fillRect(0, 0, this.w, this.h);
+    c.filter = "sepia(.32) saturate(.85) brightness(1.02)"; this.drawTiles(); c.filter = "none";
     if (this.city) this.drawData();
     placePopup();
   }
@@ -167,12 +167,12 @@ class MapView {
   drawData() {
     const c = this.ctx, m = this.city, V = m.venues, N = V.n.length;
     const lim = this.visibleCount(), big = this.z >= 14.5, pts = this.pts = [];
-    const grid = new Map(), cell = 26;
+    const grid = new Map(), cell = 32;
     const free = (x, y) => {     // keeps big icons from piling up; busiest places claim space first
       const gx = Math.floor(x / cell), gy = Math.floor(y / cell);
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
         const o = grid.get((gx + i) * 4096 + gy + j);
-        if (o && (o[0] - x) ** 2 + (o[1] - y) ** 2 < 25 * 25) return false;
+        if (o && (o[0] - x) ** 2 + (o[1] - y) ** 2 < 31 * 31) return false;
       }
       grid.set(gx * 4096 + gy, [x, y]); return true;
     };
@@ -188,48 +188,49 @@ class MapView {
       const col = GROUP_INFO[m.grp[v]].color;
       c.globalAlpha = f && !match ? .25 : 1;
       if ((big || (f && match)) && match && free(x, y)) {
-        const r = big ? 10 : 8;
+        const r = big ? 9 : 7.5;
         c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-        c.strokeStyle = "#0b0c0a"; c.lineWidth = 1.5; c.stroke();
-        c.save(); c.translate(x - r * .6, y - r * .6); c.scale(r * 1.2 / 24, r * 1.2 / 24); c.fillStyle = "#0b0c0a"; c.fill(PATH[m.grp[v]]); c.restore();
+        c.strokeStyle = "#FDFAF5"; c.lineWidth = 1.5; c.stroke();
+        c.save(); c.translate(x - r * .6, y - r * .6); c.scale(r * 1.2 / 24, r * 1.2 / 24); c.fillStyle = "#FDFAF5"; c.fill(PATH[m.grp[v]]); c.restore();
       } else {
         const r = big || f ? 3.5 : v < 60 ? 5 : v < 400 ? 4 : 3;
         c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-        c.strokeStyle = "rgba(11,12,10,.9)"; c.lineWidth = 1.2; c.stroke();
+        c.strokeStyle = "rgba(253,250,245,.95)"; c.lineWidth = 1.2; c.stroke();
       }
       pts.push([x, y, v]);
     }
     c.globalAlpha = 1;
     // 2. labels: landmarks always, other busy places once zoomed in
-    c.font = "600 12.5px Archivo, system-ui, sans-serif"; c.textBaseline = "middle"; c.lineJoin = "round";
+    const SERIF = '"Playfair Display", Georgia, serif', SANS = 'Jost, system-ui, sans-serif';
+    c.font = `500 13px ${SERIF}`; c.textBaseline = "middle"; c.lineJoin = "round";
     const boxes = [];
-    const label = (v, x, y, dx, colr, weight = 600) => {
+    const label = (v, x, y, dx, colr, weight = 500, fam = SERIF, ital = "") => {
+      c.font = `${ital} ${weight} 13px ${fam}`;
       const nm = V.name[v], w = c.measureText(nm).width, box = [x + dx - 2, y - 9, x + dx + w + 2, y + 9];
       if (box[0] < 0 || box[2] > this.w || boxes.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
       boxes.push(box);
-      c.font = `${weight} 12.5px Archivo, system-ui, sans-serif`;
-      c.lineWidth = 3.5; c.strokeStyle = "rgba(11,12,10,.92)"; c.strokeText(nm, x + dx, y); c.fillStyle = colr; c.fillText(nm, x + dx, y);
+      c.lineWidth = 3.5; c.strokeStyle = "rgba(253,250,245,.94)"; c.strokeText(nm, x + dx, y); c.fillStyle = colr; c.fillText(nm, x + dx, y);
     };
     // reserve space for trip + prediction pins first
     for (const s of state.trip) { const [x, y] = this.screenOf(s.v); boxes.push([x - 10, y - 10, x + 10, y + 10]); }
     for (const p of state.preds) { const [x, y] = this.screenOf(p.v); if (V.lat[p.v] !== null) boxes.push([x - 12, y - 32, x + 12, y]); }
-    for (const s of state.trip) { const [x, y] = this.screenOf(s.v); label(s.v, x, y, 14, "#eef1e6", 800); }
-    state.preds.slice(0, 5).forEach(p => { if (V.lat[p.v] === null) return; const [x, y] = this.screenOf(p.v); label(p.v, x, y - 16, 15, "#d4ff3a", 800); });
+    for (const s of state.trip) { const [x, y] = this.screenOf(s.v); label(s.v, x, y, 15, "#2C2218", 500); }
+    state.preds.slice(0, 5).forEach(p => { if (V.lat[p.v] === null || tripSet.has(p.v)) return; const [x, y] = this.screenOf(p.v); label(p.v, x, y - 18, 15, "#B5613A", 400, SERIF, "italic"); });
     const lmLim = this.z < 12 ? 12 : this.z < 13 ? 25 : 1e9;
     m.meta.landmarks.slice(0, lmLim).forEach(l => { if (m.priv[l.v] || predSet.has(l.v) || tripSet.has(l.v)) return;
-      const [x, y] = this.screenOf(l.v); if (x > 0 && y > 0 && x < this.w && y < this.h) label(l.v, x, y, big ? 13 : 8, GROUP_INFO[m.grp[l.v]].color, 700); });
+      const [x, y] = this.screenOf(l.v); if (x > 0 && y > 0 && x < this.w && y < this.h) label(l.v, x, y, big ? 13 : 8, "#5a4a38", 500); });
     if (this.z >= 15) {
       let k = 0;
-      for (const [x, y, v] of pts) { if (V.landmark[v]) continue; label(v, x, y, 13, "#9aa092", 600); if (++k > 60) break; }
+      for (const [x, y, v] of pts) { if (V.landmark[v]) continue; label(v, x, y, 13, "#8C7B62", 400, SANS); if (++k > 60) break; }
     }
     // 3. trip route (white casing + blue line, like a directions route)
     const trip = state.trip;
     if (trip.length > 1) {
       const path = () => { c.beginPath(); trip.forEach((s, i) => { const [x, y] = this.screenOf(s.v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); };
       c.lineCap = c.lineJoin = "round";
-      path(); c.strokeStyle = "rgba(212,255,58,.18)"; c.lineWidth = 14; c.stroke();
-      path(); c.strokeStyle = "#0b0c0a"; c.lineWidth = 8; c.stroke();
-      path(); c.strokeStyle = "#d4ff3a"; c.lineWidth = 4.5; c.stroke();
+      path(); c.strokeStyle = "rgba(181,97,58,.14)"; c.lineWidth = 14; c.stroke();
+      path(); c.strokeStyle = "#FDFAF5"; c.lineWidth = 8; c.stroke();
+      path(); c.strokeStyle = "#B5613A"; c.lineWidth = 3.5; c.stroke();
     }
     // 4. dashed lines from the last stop to the top predictions
     const last = trip[trip.length - 1];
@@ -239,7 +240,7 @@ class MapView {
       state.preds.slice(0, 5).forEach((p, i) => {
         if (p.v === last.v || V.lat[p.v] === null) return;
         const [x, y] = this.screenOf(p.v);
-        c.strokeStyle = i === state.hl ? "#d4ff3a" : state.hl >= 0 ? "rgba(212,255,58,.2)" : "rgba(212,255,58,.55)"; c.lineWidth = i === state.hl ? 4 : 3;
+        c.strokeStyle = i === state.hl ? "#C9962A" : state.hl >= 0 ? "rgba(201,150,42,.2)" : "rgba(201,150,42,.6)"; c.lineWidth = i === state.hl ? 4 : 3;
         c.beginPath(); c.moveTo(lx, ly); c.lineTo(x, y); c.stroke();
       });
       c.setLineDash([]); c.lineDashOffset = 0;
@@ -250,11 +251,11 @@ class MapView {
       const [x, y] = this.screenOf(s.v), lastStop = i === trip.length - 1;
       if (lastStop && this.pulseUntil > performance.now()) {      // short pulse after a stop is added
         const k = 1 - (this.pulseUntil - performance.now()) / 1400;
-        c.strokeStyle = `rgba(212,255,58,${(1 - k) * .8})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + k * 40, 0, 7); c.stroke(); this.draw();
+        c.strokeStyle = `rgba(201,150,42,${(1 - k) * .8})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + k * 40, 0, 7); c.stroke(); this.draw();
       }
-      c.fillStyle = "#0b0c0a"; c.strokeStyle = "#d4ff3a"; c.lineWidth = lastStop ? 4 : 3;
-      c.beginPath(); c.arc(x, y, lastStop ? 11 : 9, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = "#d4ff3a"; c.font = "800 11px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = lastStop ? "#2C2218" : "#FDFAF5"; c.strokeStyle = "#B5613A"; c.lineWidth = 2;
+      c.beginPath(); c.arc(x, y, lastStop ? 12 : 10, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = lastStop ? "#E8D090" : "#B5613A"; c.font = 'italic 500 12px "Playfair Display", Georgia, serif'; c.textAlign = "center"; c.textBaseline = "middle";
       c.fillText(i + 1, x, y + .5); c.textAlign = "left";
     });
     // 6. prediction pins, drawn back to front so #1 is on top
@@ -269,18 +270,21 @@ class MapView {
     for (const v of [this.hover, state.selected]) {
       if (v < 0 || predSet.has(v) || tripSet.has(v) || V.lat[v] === null) continue;
       const [x, y] = this.screenOf(v);
-      c.strokeStyle = "#eef1e6"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, big ? 14 : 9, 0, 7); c.stroke();
+      c.strokeStyle = "#2C2218"; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, big ? 14 : 9, 0, 7); c.stroke();
     }
   }
   pin(x, y, n, hot, small) {
     const c = this.ctx, s = (hot ? 1.25 : small ? .78 : 1);
     c.save(); c.translate(x, y); c.scale(s, s);
-    c.shadowColor = hot ? "rgba(212,255,58,.8)" : "rgba(0,0,0,.6)"; c.shadowBlur = hot ? 16 : 5; c.shadowOffsetY = hot ? 0 : 1;
+    c.shadowColor = hot ? "rgba(201,150,42,.7)" : "rgba(44,34,24,.35)"; c.shadowBlur = hot ? 18 : 6; c.shadowOffsetY = hot ? 0 : 2;
     c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-3, -7, -12, -12, -12, -22); c.arc(0, -22, 12, Math.PI, 0); c.bezierCurveTo(12, -12, 3, -7, 0, 0);
-    c.fillStyle = n <= 3 || hot ? "#d4ff3a" : "#eef1e6"; c.fill();
-    c.shadowColor = "transparent"; c.strokeStyle = "#0b0c0a"; c.lineWidth = 1.5; c.stroke();
-    c.fillStyle = "#0b0c0a"; c.font = "800 12px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText("P" + n, 0, -21.5); c.textAlign = "left";
+    const top = n <= 3 || hot;
+    if (top) { const gr = c.createLinearGradient(0, -34, 0, 0); gr.addColorStop(0, "#E8D090"); gr.addColorStop(1, "#C9962A"); c.fillStyle = gr; }
+    else c.fillStyle = "#2C2218";
+    c.fill();
+    c.shadowColor = "transparent"; c.strokeStyle = "#FDFAF5"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = top ? "#2C2218" : "#FDFAF5"; c.font = 'italic 500 13px "Playfair Display", Georgia, serif'; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(n, 0, -21.5); c.textAlign = "left";
     c.restore();
   }
   nearest(px, py) {
@@ -368,6 +372,7 @@ async function loadCity(city, { keepView = false } = {}) {
   if (!state.models[city]) {
     if (booted) toast(`Loading ${city === "TKY" ? "Tokyo" : "New York"}…`);
     const m = await CityModel.loadBase(`data/${city}`);
+    if (!booted) $("#loading-msg").textContent = `Placing ${m.V.toLocaleString()} places on the map…`;
     prepare(m);
     state.models[city] = m;
     m.loadLSTM().then(() => { if (state.city === city) update(); }).catch(() => {});
@@ -422,10 +427,9 @@ function select(v) {
   const inTrip = state.trip.some(s => s.v === v), isLast = state.trip.length && state.trip[state.trip.length - 1].v === v;
   const pop = $("#pop");
   pop.innerHTML = `<button class="icon-btn x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
-    <h3>${esc(V.name[v])}</h3>
-    <div class="cat">${iconSvg(g)}<span>${esc(m.meta.categories[V.cat[v]])}</span></div>
-    <p class="meta">${fmtN(V.n[v])} check-ins in the data${pi >= 0 ? ` · <b>Predicted P${pi + 1} · ${(state.preds[pi].p * 100).toFixed(1)}%</b>` : ""}${inTrip ? " · In your trip" : ""}</p>
-    <div class="actions"><button class="btn primary" type="button" ${isLast ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>${state.trip.length ? "Add as next stop" : "Start trip here"}</button></div>`;
+    <div class="pop-head"><div class="eyebrow">${iconSvg(g)}${esc(m.meta.categories[V.cat[v]])}</div><h3>${esc(V.name[v])}</h3></div>
+    <div class="pop-body"><p class="meta">${fmtN(V.n[v])} check-ins in the data${pi >= 0 ? ` · <em>prediction ${pi + 1}, ${(state.preds[pi].p * 100).toFixed(1)}%</em>` : ""}${inTrip ? " · in your trip" : ""}</p>
+    <button class="btn primary" type="button" ${isLast ? "disabled" : ""}><svg viewBox="0 0 24 24"><path d="M11.25 5h1.5v6.25H19v1.5h-6.25V19h-1.5v-6.25H5v-1.5h6.25z"/></svg>${state.trip.length ? "Add as next stop" : "Begin the trip here"}</button></div>`;
   pop.querySelector(".x").onclick = () => select(-1);
   pop.querySelector(".primary").onclick = () => addStop(v);
   pop.hidden = false;
@@ -483,14 +487,14 @@ function update(compare = false) {
     let delta = "";
     if (prevRank) {
       const was = prevRank.get(p.v);
-      delta = was === undefined ? `<small class="new">NEW</small>` : was > i ? `<small class="up">▲${was - i}</small>` : was < i ? `<small class="down">▼${i - was}</small>` : `<small>–</small>`;
+      delta = was === undefined ? `<small class="new">new</small>` : was > i ? `<small class="up">▲ ${was - i}</small>` : was < i ? `<small class="down">▼ ${i - was}</small>` : `<small class="same">–</small>`;
     }
     return `<li tabindex="0" data-i="${i}" data-v="${p.v}" style="--i:${i}" aria-label="Position ${i + 1}: ${esc(V.name[p.v])}, ${(p.p * 100).toFixed(1)} percent. Press Enter to add it to your trip.">
-      <span class="pos">P${i + 1}${delta}</span>
+      <span class="pos">${i + 1}${delta}</span>
       <span class="info"><span class="nm">${stay ? "Check in again here" : esc(V.name[p.v])}</span>
         <span class="sub" style="--c:${GROUP_INFO[g].color}">${iconSvg(g)}${esc(m.meta.categories[V.cat[p.v]])}${stay ? "" : ` · ${fmtD(d[p.v])}`}</span></span>
-      <span class="p">${(p.p * 100).toFixed(1)}%<span class="bar"><i data-w="${W.get(p.v)}" style="width:${prevW.get(p.v) ?? 0}%"></i></span></span></li>`;
-  }).join("") + `<li class="foot">Ranked ${m.V.toLocaleString()} places for ${fmtH(th)} in ${Math.max(1, Math.round(ms))} ms, on your device.</li>`;
+      <span class="p">${(p.p * 100).toFixed(1)}<sup>%</sup><span class="bar"><i data-w="${W.get(p.v)}" style="width:${prevW.get(p.v) ?? 0}%"></i></span></span></li>`;
+  }).join("") + `<li class="foot">${m.V.toLocaleString()} places ranked for ${fmtH(th)}, in ${Math.max(1, Math.round(ms))} ms on your device.</li>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $$("#preds .bar i").forEach(b => b.style.width = b.dataset.w + "%")));
   state.lastKey = key; state.lastRank = new Map(state.preds.map((p, i) => [p.v, i])); state.lastW = W;
   $$("#preds li[data-v]").forEach(li => {
@@ -533,22 +537,27 @@ addEventListener("resize", placeSlider);
 document.fonts?.ready.then(placeSlider);
 
 if (matchMedia("(pointer: fine)").matches) {
+  // gold dot follows the pointer exactly; the ring trails behind it
   document.body.classList.add("has-cursor");
-  const cur = $("#cursor"), lab = cur.querySelector("span"), cv = $("#map");
-  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-  const loop = () => { x += (tx - x) * .35; y += (ty - y) * .35; cur.style.transform = `translate(${x}px, ${y}px)`;
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > .3 ? requestAnimationFrame(loop) : 0; };
-  cv.addEventListener("pointermove", e => {
-    tx = e.clientX; ty = e.clientY; if (reduceMotion) { x = tx; y = ty; }
-    if (!raf) raf = requestAnimationFrame(loop);
-    const v = map.hover;
-    cur.classList.remove("off");
-    cur.classList.toggle("hot", v >= 0);
-    if (v >= 0) { const pi = state.preds.findIndex(p => p.v === v); lab.textContent = pi >= 0 ? `P${pi + 1} · Select` : "Select"; }
+  const dot = $("#cursor"), ring = $("#cursor-ring"), lab = ring.querySelector("span"), cv = $("#map"), body = document.body;
+  let mx = -100, my = -100, rx = -100, ry = -100, raf = 0;
+  const loop = () => {
+    rx += (mx - rx) * .14; ry += (my - ry) * .14;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    raf = Math.abs(mx - rx) + Math.abs(my - ry) > .2 ? requestAnimationFrame(loop) : 0;
+  };
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px, ${my}px)`;
+    if (reduceMotion) { rx = mx; ry = my; ring.style.transform = dot.style.transform; } else if (!raf) raf = requestAnimationFrame(loop);
+    body.classList.remove("cur-off");
+    const hot = e.target.closest?.("button, a, select, input, label, [data-v], .chip");
+    body.classList.toggle("cur-hot", !!hot && e.target !== cv);
+    const v = e.target === cv ? map.hover : -1;
+    body.classList.toggle("cur-place", v >= 0);
+    if (v >= 0) { const pi = state.preds.findIndex(p => p.v === v); lab.textContent = pi >= 0 ? `Prediction ${pi + 1}` : "Select"; }
   });
-  cv.addEventListener("pointerleave", () => cur.classList.add("off"));
-  cv.addEventListener("pointerdown", () => cur.classList.add("down"));
-  addEventListener("pointerup", () => cur.classList.remove("down"));
+  document.addEventListener("pointerleave", () => body.classList.add("cur-off"));
 }
 
 // ============================================================ search
@@ -636,17 +645,13 @@ $("#sheet-handle").onclick = () => {
   const ex = $("#panel").classList.toggle("expanded"); $("#sheet-handle").setAttribute("aria-expanded", ex);
 };
 
-// ============================================================ boot: five lights, then lights out
+// ============================================================ boot
 let booted = false;
-const lights = $$(".lights i");
-const lightsOn = new Promise(res => {
-  if (reduceMotion) { lights.forEach(l => l.classList.add("on")); return res(); }
-  lights.forEach((l, i) => setTimeout(() => { l.classList.add("on"); if (i === lights.length - 1) setTimeout(res, 350); }, 250 + i * 380));
-});
-Promise.all([loadCity(location.hash === "#tokyo" ? "TKY" : "NYC"), lightsOn]).then(() => {
+const minShow = new Promise(res => setTimeout(res, reduceMotion ? 0 : 1600));
+Promise.all([loadCity(location.hash === "#tokyo" ? "TKY" : "NYC"), minShow]).then(() => {
   const L = $("#loading");
-  L.classList.add("out"); $("#loading-msg").textContent = "Lights out";
-  setTimeout(() => { L.classList.add("done"); booted = true; $("#locate").click(); }, reduceMotion ? 0 : 450);
+  $("#loading-msg").textContent = `${model().V.toLocaleString()} places ready`;
+  setTimeout(() => { L.classList.add("done"); booted = true; $("#locate").click(); }, reduceMotion ? 0 : 350);
 }).catch(err => {
   $("#loading-msg").textContent = "Couldn't load the map data. Check your connection and reload the page.";
   console.error(err);

@@ -30,7 +30,7 @@ function renderResults(city) {
   [0, .25, .5, .75, 1].forEach(t => g += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${top + rows.length * rh}"/><text class="muted" x="${x(t)}" y="${H - 8}" text-anchor="middle">${t * 100}%</text>`);
   rows.forEach((r, i) => {
     const y = top + i * rh, c = col(FAMILY(r.model));
-    g += `<text x="${left - 10}" y="${y + 17}" text-anchor="end" font-weight="${i === 0 ? 700 : 400}">${esc(r.model)}</text>
+    g += `<text x="${left - 10}" y="${y + 17}" text-anchor="end" font-weight="${i === 0 ? 500 : 400}">${esc(r.model)}</text>
       <rect x="${left}" y="${y + 5}" width="${x(r["Acc@10"]) - left}" height="16" rx="3" fill="${c}" opacity=".28"><title>${esc(r.model)}: Acc@10 ${pct(r["Acc@10"])}</title></rect>
       <rect x="${left}" y="${y + 5}" width="${x(r["Acc@1"]) - left}" height="16" rx="3" fill="${c}"><title>${esc(r.model)}: Acc@1 ${pct(r["Acc@1"])}</title></rect>
       <text class="muted" x="${x(r["Acc@10"]) + 8}" y="${y + 17}">${pct(r["Acc@1"])} first, ${pct(r["Acc@10"])} in top 10</text>`;
@@ -105,8 +105,8 @@ async function renderReplay(city, idx = 0) {
   const pad = 0.004, [a, b, c2, d] = [Math.min(...la) - pad, Math.max(...la) + pad, Math.min(...lo) - pad, Math.max(...lo) + pad];
   const k = Math.cos(((a + b) / 2) * Math.PI / 180), span = Math.max(b - a, (d - c2) * k);
   const P = v => [20 + ((V.lon[v] - c2) * k / span) * 320, 340 - ((V.lat[v] - a) / span) * 320];
-  let g = `<polyline points="${stops.map(v => P(v).join(",")).join(" ")}" fill="none" stroke="${col("--trip")}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
-  stops.forEach((v, i) => { const [x, y] = P(v); g += `<circle cx="${x}" cy="${y}" r="8" fill="#0b0c0a" stroke="${col("--trip")}" stroke-width="4"><title>${esc(V.name[v])}</title></circle><text x="${x + 11}" y="${y + 4}">${i + 1}</text>`; });
+  let g = `<polyline points="${stops.map(v => P(v).join(",")).join(" ")}" fill="none" stroke="${col("--trip")}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  stops.forEach((v, i) => { const [x, y] = P(v); g += `<circle cx="${x}" cy="${y}" r="7" fill="#FDFAF5" stroke="${col("--trip")}" stroke-width="2"><title>${esc(V.name[v])}</title></circle><text x="${x + 11}" y="${y + 4}">${i + 1}</text>`; });
   $("#replay-map").innerHTML = g;
   const RK = { gbdt: ["Re-ranker", "--l-hybrid"], lstm: ["LSTM", "--l-neural"], bayes: ["Bayesian", "--l-bayes"], markov: ["Markov", "--l-markov"] };
   $("#replay-steps").innerHTML = t.steps.map((s, i) => {
