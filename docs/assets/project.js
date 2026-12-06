@@ -1,4 +1,4 @@
-import { CityModel } from "./models.js?v=9fc84d2";
+import { CityModel } from "./models.js?v=blr1";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -22,7 +22,9 @@ function renderResults(city) {
   const cat = R.category.find(r => r.model === best.model);
   $("#results-lead").innerHTML = `In ${R.name}, the stacked re-ranker puts the right venue first <strong>${pct(best["Acc@1"])}</strong> of the time and in its
     top 10 <strong>${pct(best["Acc@10"])}</strong> of the time, out of ${R.dataset.venues.toLocaleString()} venues. A plain Markov chain gets
-    ${pct(mk["Acc@1"])} and popularity alone ${pct(pop["Acc@1"])}. Predicting just the category of the next place, it is right ${pct(cat["Acc@1"])} of the time.`;
+    ${pct(mk["Acc@1"])} and popularity alone ${pct(pop["Acc@1"])}. Predicting just the category of the next place, it is right ${pct(cat["Acc@1"])} of the time.`
+    + (R.dataset.inst_test < 2000 ? ` ${esc(R.name)} is a small sample (${R.dataset.inst_test} test predictions), so gaps under about
+      ${Math.round(196 * Math.sqrt(best["Acc@1"] * (1 - best["Acc@1"]) / R.dataset.inst_test))} points between models are within noise.` : "");
   // bar chart: Acc@1 solid, Acc@10 light
   const W = 980, left = 230, bw = 640, rh = 28, top = 10, H = top + rows.length * rh + 30;
   const x = v => left + v * bw;
@@ -57,10 +59,13 @@ function renderResults(city) {
     ga += `<text x="0" y="${y + 12}">${NAMES[x.name]}</text><rect x="0" y="${y + 17}" width="${Math.max(2, 230 * Math.max(x.d, 0) / mx)}" height="10" rx="2" fill="${col("--l-hybrid")}"><title>MRR −${x.d.toFixed(4)}</title></rect><text class="muted" x="${Math.max(2, 230 * x.d / mx) + 6}" y="${y + 26}">${x.d >= 0 ? "−" : "+"}${Math.abs(x.d).toFixed(Math.abs(x.d) < 0.001 ? 4 : 3)}</text>`; });
   $("#chart-abl").innerHTML = svgEl(300, drop.length * 34 + 10, ga, "MRR lost per removed feature group");
   // by hour
-  const HR = R.by_hour, keys = Object.keys(HR["GBDT re-ranker (stacked)"]).map(Number).sort((a, b) => a - b);
+  // hours with too few test predictions would give meaningless 0% / 100% points, so leave them out
+  const MIN_N = 25, HN = R.by_hour_n;
+  const HR = R.by_hour, allKeys = Object.keys(HR["GBDT re-ranker (stacked)"]).map(Number).sort((a, b) => a - b);
+  const keys = HN ? allKeys.filter(k => (HN[k] || 0) >= MIN_N) : allKeys;
   const vals = HR["GBDT re-ranker (stacked)"];
   const lo = keys.reduce((a, k) => vals[k] < vals[a] ? k : a, keys[0]), hi = keys.reduce((a, k) => vals[k] > vals[a] ? k : a, keys[0]);
-  $("#txt-hour").textContent = `Accuracy@1 of the re-ranker by hour of the next check-in: best around ${fmtH(hi)} (${pct(vals[hi])}), worst around ${fmtH(lo)} (${pct(vals[lo])}), when people have the most choices.`;
+  $("#txt-hour").textContent = `Accuracy@1 of the re-ranker by hour of the next check-in: best around ${fmtH(hi)} (${pct(vals[hi])}), worst around ${fmtH(lo)} (${pct(vals[lo])}), when people have the most choices.${keys.length < allKeys.length ? ` Hours with fewer than ${MIN_N} test predictions are left out.` : ""}`;
   $("#chart-hour").innerHTML = lineChart(HR, keys, segModels);
 }
 

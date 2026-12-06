@@ -6,5 +6,9 @@
  {
   "code": "TKY",
   "name": "Tokyo"
+ },
+ {
+  "code": "BLR",
+  "name": "Bangalore"
  }
 ]

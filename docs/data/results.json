@@ -1208,6 +1208,551 @@
      "22": 0.162
     }
    }
+  },
+  "BLR": {
+   "name": "Bangalore",
+   "dataset": {
+    "city": "BLR",
+    "raw_checkins": 19141,
+    "raw_users": 487,
+    "raw_venues": 5029,
+    "raw_categories": 311,
+    "after_dedup": 19072,
+    "after_filter": 8163,
+    "checkins": 8163,
+    "users": 156,
+    "venues": 345,
+    "categories": 86,
+    "sessions": 4152,
+    "instances": 4011,
+    "inst_train": 3021,
+    "inst_test": 572,
+    "inst_val": 418,
+    "val_start": "2013-02-25",
+    "test_start": "2013-04-12",
+    "test_cold_user_share": 0.1049,
+    "test_revisit_share": 0.8304,
+    "test_unseen_venue_share": 0.1906,
+    "landmarks_matched": 15,
+    "seconds": 0.2
+   },
+   "hyperparameters": {
+    "user_k": 0.1,
+    "user_tau": 90,
+    "dist_h": 0.3,
+    "markov_lam": 0.7,
+    "markov2_kappa": 20,
+    "nb_a": 0.05,
+    "bhm_alpha": 3,
+    "bhm_beta": 20,
+    "bhm_gamma": 10,
+    "bhm_tau": 180,
+    "bhm_w": 0,
+    "lstm_best_epoch": 1,
+    "ensemble_w_lstm": 0.65,
+    "ranker_rows": 25080,
+    "ranker_instances": 418,
+    "ranker_trees": 84,
+    "candidate_recall_val": 0.8995,
+    "runtime_min": 0.3
+   },
+   "venue": [
+    {
+     "model": "Most popular",
+     "Acc@1": 0.0087,
+     "Acc@5": 0.0315,
+     "Acc@10": 0.0367,
+     "Acc@20": 0.0927,
+     "MRR": 0.0209,
+     "NDCG@10": 0.0221,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Popular at this time",
+     "Acc@1": 0.0052,
+     "Acc@5": 0.0385,
+     "Acc@10": 0.0822,
+     "Acc@20": 0.1364,
+     "MRR": 0.0281,
+     "NDCG@10": 0.0375,
+     "predict_s": 0.0
+    },
+    {
+     "model": "User frequency",
+     "Acc@1": 0.3129,
+     "Acc@5": 0.6783,
+     "Acc@10": 0.7745,
+     "Acc@20": 0.8269,
+     "MRR": 0.4691,
+     "NDCG@10": 0.5401,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Distance x popularity",
+     "Acc@1": 0.1049,
+     "Acc@5": 0.2745,
+     "Acc@10": 0.3584,
+     "Acc@20": 0.4476,
+     "MRR": 0.185,
+     "NDCG@10": 0.2215,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Markov-1 (global)",
+     "Acc@1": 0.1399,
+     "Acc@5": 0.2552,
+     "Acc@10": 0.3042,
+     "Acc@20": 0.3164,
+     "MRR": 0.1903,
+     "NDCG@10": 0.2169,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Markov-1 (user + global)",
+     "Acc@1": 0.257,
+     "Acc@5": 0.4808,
+     "Acc@10": 0.514,
+     "Acc@20": 0.5245,
+     "MRR": 0.3497,
+     "NDCG@10": 0.3896,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Markov-2 (back-off)",
+     "Acc@1": 0.1416,
+     "Acc@5": 0.2587,
+     "Acc@10": 0.3042,
+     "Acc@20": 0.3164,
+     "MRR": 0.1922,
+     "NDCG@10": 0.2184,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Naive Bayes (context)",
+     "Acc@1": 0.2063,
+     "Acc@5": 0.4318,
+     "Acc@10": 0.5524,
+     "Acc@20": 0.6573,
+     "MRR": 0.3077,
+     "NDCG@10": 0.3599,
+     "predict_s": 0.0
+    },
+    {
+     "model": "Bayesian hierarchical Markov",
+     "Acc@1": 0.3479,
+     "Acc@5": 0.6731,
+     "Acc@10": 0.7832,
+     "Acc@20": 0.8392,
+     "MRR": 0.4959,
+     "NDCG@10": 0.5624,
+     "predict_s": 0.0
+    },
+    {
+     "model": "LSTM",
+     "Acc@1": 0.3724,
+     "Acc@5": 0.708,
+     "Acc@10": 0.7745,
+     "Acc@20": 0.8059,
+     "MRR": 0.5154,
+     "NDCG@10": 0.5769,
+     "predict_s": 0.1
+    },
+    {
+     "model": "Ensemble (LSTM \u00d7 Bayesian)",
+     "Acc@1": 0.3811,
+     "Acc@5": 0.708,
+     "Acc@10": 0.7972,
+     "Acc@20": 0.8427,
+     "MRR": 0.5232,
+     "NDCG@10": 0.5871,
+     "predict_s": 0.1
+    },
+    {
+     "model": "GBDT re-ranker (stacked)",
+     "Acc@1": 0.4196,
+     "Acc@5": 0.6993,
+     "Acc@10": 0.7815,
+     "Acc@20": 0.8514,
+     "MRR": 0.5448,
+     "NDCG@10": 0.5982,
+     "predict_s": 0.8
+    }
+   ],
+   "category": [
+    {
+     "model": "Most popular",
+     "Acc@1": 0.1154,
+     "Acc@5": 0.3287,
+     "Acc@10": 0.5734,
+     "Acc@20": 0.7325,
+     "MRR": 0.2363,
+     "NDCG@10": 0.3054
+    },
+    {
+     "model": "Popular at this time",
+     "Acc@1": 0.1678,
+     "Acc@5": 0.4108,
+     "Acc@10": 0.5332,
+     "Acc@20": 0.7395,
+     "MRR": 0.2847,
+     "NDCG@10": 0.3317
+    },
+    {
+     "model": "User frequency",
+     "Acc@1": 0.3339,
+     "Acc@5": 0.7867,
+     "Acc@10": 0.8899,
+     "Acc@20": 0.951,
+     "MRR": 0.518,
+     "NDCG@10": 0.6047
+    },
+    {
+     "model": "Distance x popularity",
+     "Acc@1": 0.1486,
+     "Acc@5": 0.3899,
+     "Acc@10": 0.5315,
+     "Acc@20": 0.7045,
+     "MRR": 0.2643,
+     "NDCG@10": 0.3171
+    },
+    {
+     "model": "Markov-1 (global)",
+     "Acc@1": 0.222,
+     "Acc@5": 0.507,
+     "Acc@10": 0.6346,
+     "Acc@20": 0.8024,
+     "MRR": 0.3554,
+     "NDCG@10": 0.4119
+    },
+    {
+     "model": "Markov-1 (user + global)",
+     "Acc@1": 0.2955,
+     "Acc@5": 0.6294,
+     "Acc@10": 0.75,
+     "Acc@20": 0.8549,
+     "MRR": 0.4449,
+     "NDCG@10": 0.5123
+    },
+    {
+     "model": "Markov-2 (back-off)",
+     "Acc@1": 0.222,
+     "Acc@5": 0.5122,
+     "Acc@10": 0.6346,
+     "Acc@20": 0.8024,
+     "MRR": 0.3559,
+     "NDCG@10": 0.4123
+    },
+    {
+     "model": "Naive Bayes (context)",
+     "Acc@1": 0.264,
+     "Acc@5": 0.6136,
+     "Acc@10": 0.7675,
+     "Acc@20": 0.8724,
+     "MRR": 0.412,
+     "NDCG@10": 0.4908
+    },
+    {
+     "model": "Bayesian hierarchical Markov",
+     "Acc@1": 0.3846,
+     "Acc@5": 0.7815,
+     "Acc@10": 0.8899,
+     "Acc@20": 0.9388,
+     "MRR": 0.5563,
+     "NDCG@10": 0.6343
+    },
+    {
+     "model": "LSTM",
+     "Acc@1": 0.3462,
+     "Acc@5": 0.7133,
+     "Acc@10": 0.8234,
+     "Acc@20": 0.9143,
+     "MRR": 0.5135,
+     "NDCG@10": 0.5837
+    },
+    {
+     "model": "Ensemble (LSTM \u00d7 Bayesian)",
+     "Acc@1": 0.4161,
+     "Acc@5": 0.7815,
+     "Acc@10": 0.8636,
+     "Acc@20": 0.951,
+     "MRR": 0.5757,
+     "NDCG@10": 0.6412
+    },
+    {
+     "model": "GBDT re-ranker (stacked)",
+     "Acc@1": 0.4633,
+     "Acc@5": 0.7972,
+     "Acc@10": 0.8829,
+     "Acc@20": 0.9458,
+     "MRR": 0.6064,
+     "NDCG@10": 0.6698
+    }
+   ],
+   "ablation": [
+    {
+     "variant": "all features",
+     "Acc@1": 0.4196,
+     "Acc@5": 0.6993,
+     "Acc@10": 0.7815,
+     "Acc@20": 0.8514,
+     "MRR": 0.5448,
+     "NDCG@10": 0.5982
+    },
+    {
+     "variant": "without bayes_markov",
+     "Acc@1": 0.4353,
+     "Acc@5": 0.7168,
+     "Acc@10": 0.7937,
+     "Acc@20": 0.8601,
+     "MRR": 0.5567,
+     "NDCG@10": 0.6103
+    },
+    {
+     "variant": "without lstm",
+     "Acc@1": 0.4126,
+     "Acc@5": 0.708,
+     "Acc@10": 0.785,
+     "Acc@20": 0.8462,
+     "MRR": 0.5428,
+     "NDCG@10": 0.5981
+    },
+    {
+     "variant": "without user",
+     "Acc@1": 0.3794,
+     "Acc@5": 0.7028,
+     "Acc@10": 0.7937,
+     "Acc@20": 0.8566,
+     "MRR": 0.5176,
+     "NDCG@10": 0.5811
+    },
+    {
+     "variant": "without venue_context",
+     "Acc@1": 0.3986,
+     "Acc@5": 0.7063,
+     "Acc@10": 0.7815,
+     "Acc@20": 0.8427,
+     "MRR": 0.529,
+     "NDCG@10": 0.5868
+    }
+   ],
+   "importance": [
+    {
+     "feature": "lstm_x_bhm",
+     "importance": 0.02235,
+     "std": 4e-05
+    },
+    {
+     "feature": "cand_cat",
+     "importance": 0.01452,
+     "std": 0.00042
+    },
+    {
+     "feature": "p_nb",
+     "importance": 0.01324,
+     "std": 0.00048
+    },
+    {
+     "feature": "u_hour_cnt",
+     "importance": 0.00786,
+     "std": 8e-05
+    },
+    {
+     "feature": "p_lstm_anon",
+     "importance": 0.00603,
+     "std": 0.00011
+    },
+    {
+     "feature": "log_pop",
+     "importance": 0.00413,
+     "std": 9e-05
+    },
+    {
+     "feature": "u_cat_share",
+     "importance": 0.00368,
+     "std": 4e-05
+    },
+    {
+     "feature": "dist_km",
+     "importance": 0.00281,
+     "std": 4e-05
+    },
+    {
+     "feature": "p_pophour",
+     "importance": 0.00241,
+     "std": 0.0001
+    },
+    {
+     "feature": "u_last_days",
+     "importance": 0.00169,
+     "std": 0.0001
+    },
+    {
+     "feature": "p_lstm",
+     "importance": 0.00167,
+     "std": 8e-05
+    },
+    {
+     "feature": "cat_hour",
+     "importance": 0.00161,
+     "std": 4e-05
+    }
+   ],
+   "lstm_curve": [
+    {
+     "epoch": 1,
+     "warm": false,
+     "loss": 3.6256,
+     "seconds": 0.3,
+     "val_mrr": 0.5964
+    },
+    {
+     "epoch": 2,
+     "warm": false,
+     "loss": 3.4062,
+     "seconds": 0.2,
+     "val_mrr": 0.5871
+    },
+    {
+     "epoch": 3,
+     "warm": false,
+     "loss": 3.2686,
+     "seconds": 0.2,
+     "val_mrr": 0.57
+    },
+    {
+     "epoch": 4,
+     "warm": false,
+     "loss": 3.1767,
+     "seconds": 0.2,
+     "val_mrr": 0.5678
+    },
+    {
+     "epoch": 5,
+     "warm": false,
+     "loss": 3.1228,
+     "seconds": 0.2,
+     "val_mrr": 0.5697
+    }
+   ],
+   "segments": {
+    "Revisit (known place)": {
+     "n": 475,
+     "Most popular": 0.010526315789473684,
+     "Popular at this time": 0.00631578947368421,
+     "User frequency": 0.37684210526315787,
+     "Distance x popularity": 0.1031578947368421,
+     "Markov-1 (global)": 0.16,
+     "Markov-1 (user + global)": 0.3031578947368421,
+     "Markov-2 (back-off)": 0.16210526315789472,
+     "Naive Bayes (context)": 0.24842105263157896,
+     "Bayesian hierarchical Markov": 0.4189473684210526,
+     "LSTM": 0.44842105263157894,
+     "Ensemble (LSTM \u00d7 Bayesian)": 0.4589473684210526,
+     "GBDT re-ranker (stacked)": 0.5031578947368421
+    },
+    "Explore (new place)": {
+     "n": 97,
+     "Most popular": 0.0,
+     "Popular at this time": 0.0,
+     "User frequency": 0.0,
+     "Distance x popularity": 0.1134020618556701,
+     "Markov-1 (global)": 0.041237113402061855,
+     "Markov-1 (user + global)": 0.030927835051546393,
+     "Markov-2 (back-off)": 0.041237113402061855,
+     "Naive Bayes (context)": 0.0,
+     "Bayesian hierarchical Markov": 0.0,
+     "LSTM": 0.0,
+     "Ensemble (LSTM \u00d7 Bayesian)": 0.0,
+     "GBDT re-ranker (stacked)": 0.010309278350515464
+    },
+    "New users": {
+     "n": 60,
+     "Most popular": 0.0,
+     "Popular at this time": 0.0,
+     "User frequency": 0.15,
+     "Distance x popularity": 0.05,
+     "Markov-1 (global)": 0.0,
+     "Markov-1 (user + global)": 0.15,
+     "Markov-2 (back-off)": 0.0,
+     "Naive Bayes (context)": 0.05,
+     "Bayesian hierarchical Markov": 0.25,
+     "LSTM": 0.31666666666666665,
+     "Ensemble (LSTM \u00d7 Bayesian)": 0.31666666666666665,
+     "GBDT re-ranker (stacked)": 0.31666666666666665
+    }
+   },
+   "by_hour": {
+    "GBDT re-ranker (stacked)": {
+     "0": 0.8,
+     "2": 1.0,
+     "4": 0.5,
+     "6": 0.5,
+     "8": 0.375,
+     "10": 0.5227,
+     "12": 0.531,
+     "14": 0.3516,
+     "16": 0.3372,
+     "18": 0.2619,
+     "20": 0.35,
+     "22": 0.7143
+    },
+    "LSTM": {
+     "0": 0.6,
+     "2": 1.0,
+     "4": 0.5,
+     "6": 0.5455,
+     "8": 0.3438,
+     "10": 0.3636,
+     "12": 0.469,
+     "14": 0.2967,
+     "16": 0.2791,
+     "18": 0.2976,
+     "20": 0.3167,
+     "22": 0.6667
+    },
+    "Bayesian hierarchical Markov": {
+     "0": 0.4,
+     "2": 1.0,
+     "4": 0.5,
+     "6": 0.3636,
+     "8": 0.4375,
+     "10": 0.4318,
+     "12": 0.4513,
+     "14": 0.3077,
+     "16": 0.2791,
+     "18": 0.2857,
+     "20": 0.2667,
+     "22": 0.2857
+    },
+    "Markov-1 (global)": {
+     "0": 0.0667,
+     "2": 0.0,
+     "4": 0.0,
+     "6": 0.2273,
+     "8": 0.2188,
+     "10": 0.1591,
+     "12": 0.1947,
+     "14": 0.0989,
+     "16": 0.0814,
+     "18": 0.1548,
+     "20": 0.1333,
+     "22": 0.0476
+    }
+   },
+   "by_hour_n": {
+    "0": 15,
+    "2": 2,
+    "4": 2,
+    "6": 22,
+    "8": 32,
+    "10": 44,
+    "12": 113,
+    "14": 91,
+    "16": 86,
+    "18": 84,
+    "20": 60,
+    "22": 21
+   }
   }
  }
 }

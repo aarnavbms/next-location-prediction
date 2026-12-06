@@ -146,7 +146,9 @@ def export_city(city):
 
 
 def results_json():
-    res = {"cities": {}}
+    # cities whose raw results aren't on this machine keep their previously exported entry
+    old = WEB_DATA / "results.json"
+    res = json.load(open(old)) if old.exists() else {"cities": {}}
     for city in CITIES:
         rd = RES_DIR / city
         if not (rd / "test_ranks.pkl").exists():
@@ -171,7 +173,9 @@ def results_json():
             ablation=pd.read_csv(rd / "ranker_ablation.csv").round(4).to_dict("records"),
             importance=pd.read_csv(rd / "ranker_feature_importance.csv").head(12).round(5).to_dict("records"),
             lstm_curve=pd.read_csv(rd / "lstm_history_val.csv").round(4).to_dict("records"),
-            segments=seg, by_hour=hour)
+            segments=seg, by_hour=hour,
+            by_hour_n={int(k): int(v) for k, v in (R["hour"] // 2 * 2).value_counts().sort_index().items()})
+    res["cities"] = {c: res["cities"][c] for c in CITIES if c in res["cities"]}   # keep NYC, TKY, BLR order
     json.dump(res, open(WEB_DATA / "results.json", "w"), indent=1, default=float)
     # the map builds its city switch from this list
     cities = [dict(code=c, name=CITY_NAME[c]) for c in CITIES if (WEB_DATA / c / "meta.json").exists()]

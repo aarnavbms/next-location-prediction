@@ -3,7 +3,7 @@
 **Live demo: https://aarnavbms.github.io/next-location-prediction/**
 
 Next-location prediction on the real **Foursquare NYC and Tokyo check-in dataset** (TSMC2014, 801k
-check-ins). Given someone's recent check-ins, the system ranks every venue in the city by how likely it is
+check-ins), plus **Bangalore** from the same authors' global-scale dataset. Given someone's recent check-ins, the system ranks every venue in the city by how likely it is
 to be their next stop. Twelve models are compared, from popularity baselines through Markov chains and a
 hierarchical Bayesian model to an LSTM written from scratch in NumPy, and a two-stage gradient-boosted
 re-ranker that stacks them. The trained models are exported to the website and run in the browser.
@@ -42,6 +42,33 @@ Key findings:
 - **Stacking wins.** The gradient-boosted re-ranker beats every single model in both cities.
 - **The Bayesian hierarchy beats per-user and crowd Markov chains** by shrinking sparse users towards
   the crowd. Hyperparameters were chosen by empirical Bayes on the validation period.
+
+### Bangalore
+
+Bangalore is not in TSMC2014. It was cut from the authors' global-scale dataset (April 2012 to September 2013)
+with `scripts/extract_city.py` and run through the same pipeline and settings. It is much smaller:
+19,141 raw check-ins, and 8,163 check-ins by 156 users at 345 venues
+after filtering, giving 572 test predictions. At that size the 95% interval on the best model's
+Acc@1 is about ±4 points, so small gaps between models are not meaningful.
+
+| Model | Bangalore Acc@1 | Acc@10 | MRR |
+|---|---|---|---|
+| **GBDT re-ranker (stacked)** | **0.420** | **0.781** | **0.545** |
+| Ensemble (LSTM × Bayesian) | 0.381 | 0.797 | 0.523 |
+| LSTM | 0.372 | 0.774 | 0.515 |
+| Bayesian hierarchical Markov | 0.348 | 0.783 | 0.496 |
+| User frequency | 0.313 | 0.774 | 0.469 |
+| Markov-1 (user + global) | 0.257 | 0.514 | 0.350 |
+| Naive Bayes (context) | 0.206 | 0.552 | 0.308 |
+| Markov-2 (back-off) | 0.142 | 0.304 | 0.192 |
+| Markov-1 (global) | 0.140 | 0.304 | 0.190 |
+| Distance x popularity | 0.105 | 0.358 | 0.185 |
+| Popular at this time | 0.005 | 0.082 | 0.028 |
+| Most popular | 0.009 | 0.037 | 0.021 |
+
+The ordering matches the other cities: the re-ranker is best (42.0% Acc@1), and 83.0% of
+test next stops are revisits. On this little data the LSTM's validation score peaks after
+1 epoch and then falls, so early stopping keeps training short.
 
 ## Pipeline
 

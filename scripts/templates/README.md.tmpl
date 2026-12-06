@@ -3,7 +3,7 @@
 **Live demo: https://aarnavbms.github.io/next-location-prediction/**
 
 Next-location prediction on the real **Foursquare NYC and Tokyo check-in dataset** (TSMC2014, 801k
-check-ins). Given someone's recent check-ins, the system ranks every venue in the city by how likely it is
+check-ins), plus **Bangalore** from the same authors' global-scale dataset. Given someone's recent check-ins, the system ranks every venue in the city by how likely it is
 to be their next stop. Twelve models are compared, from popularity baselines through Markov chains and a
 hierarchical Bayesian model to an LSTM written from scratch in NumPy, and a two-stage gradient-boosted
 re-ranker that stacks them. The trained models are exported to the website and run in the browser.
@@ -32,6 +32,7 @@ Key findings:
 - **The Bayesian hierarchy beats per-user and crowd Markov chains** by shrinking sparse users towards
   the crowd. Hyperparameters were chosen by empirical Bayes on the validation period.
 
+{BLR_SECTION}
 ## Pipeline
 
 ```

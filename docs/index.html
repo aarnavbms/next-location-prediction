@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Next Stop: predict where people go next in New York and Tokyo</title>
-<meta name="description" content="A map that predicts your next stop. Models trained on 592k real Foursquare check-ins from New York and Tokyo (Markov, Bayesian, LSTM, ensemble), running live in your browser.">
+<title>Next Stop: predict where people go next in New York, Tokyo and Bangalore</title>
+<meta name="description" content="A map that predicts your next stop. Models trained on 600k real Foursquare check-ins from New York, Tokyo and Bangalore (Markov, Bayesian, LSTM, ensemble), running live in your browser.">
 <meta name="theme-color" content="#FDFAF5">
 <meta property="og:title" content="Next Stop: predict where people go next">
-<meta property="og:description" content="Pick places on the map and watch Markov, Bayesian and LSTM models trained on 592k real check-ins predict your next stop.">
+<meta property="og:description" content="Pick places on the map and watch Markov, Bayesian and LSTM models trained on 600k real check-ins predict your next stop.">
 <meta property="og:image" content="https://aarnavbms.github.io/next-location-prediction/assets/screenshot.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://tile.openstreetmap.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
-<link rel="modulepreload" href="assets/models.js?v=9fc84d2">
-<link rel="modulepreload" href="assets/photos.js?v=9fc84d2">
+<link rel="modulepreload" href="assets/models.js?v=blr1">
+<link rel="modulepreload" href="assets/photos.js?v=blr1">
 <link rel="preconnect" href="https://commons.wikimedia.org" crossorigin>
 <link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="preload" href="data/NYC/venues.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="assets/maps.css?v=9fc84d2">
+<link rel="stylesheet" href="assets/maps.css?v=blr1">
 </head>
 <body>
 <div class="app">
@@ -122,7 +122,7 @@
           <div class="eyebrow">Best model on unseen trips · New York</div>
           <div class="big">35<sup>%</sup><small>right first time</small></div>
           <p>A stacked re-ranker over Markov, Bayesian and LSTM models picks the exact place out of 5,113, and has it in its top ten 75% of the time.
-            Trained on <span id="n-checkins">592,649</span> real Foursquare check-ins. Everything on this page runs in your browser.</p>
+            Trained on <span id="n-checkins">600,812</span> real Foursquare check-ins. Everything on this page runs in your browser.</p>
           <div class="links"><a href="project.html#results">All results</a><a href="project.html#method">How it works</a><a href="project.html#replay">Real trips</a></div>
         </div>
       </section>
@@ -173,7 +173,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
       </button>
     </div>
-    <p class="drawer-sub">Next-location prediction on real Foursquare check-ins from New York and Tokyo. A Big Data Analytics project.</p>
+    <p class="drawer-sub">Next-location prediction on real Foursquare check-ins from New York, Tokyo and Bangalore. A Big Data Analytics project.</p>
     <a href="project.html#results">Model results</a>
     <a href="project.html#method">How the models work</a>
     <a href="project.html#replay">Replay real trips</a>
@@ -190,6 +190,6 @@
 <div class="grain" aria-hidden="true"></div>
 <div id="cursor" aria-hidden="true"></div>
 <div id="cursor-ring" aria-hidden="true"><span>Select</span></div>
-<script type="module" src="assets/maps.js?v=9fc84d2"></script>
+<script type="module" src="assets/maps.js?v=blr1"></script>
 </body>
 </html>

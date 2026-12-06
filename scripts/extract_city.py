@@ -17,6 +17,7 @@ import argparse
 import fnmatch
 import io
 import os
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -79,7 +80,8 @@ def main():
             except ValueError:
                 continue
             if s <= lat <= n and w <= lon <= e:
-                venues[p[0]] = (lat, lon, p[3].strip())
+                cat = re.sub("Caf[\x1a\ufffd]+", "Café", p[3].strip())   # the source stores "Café" with broken bytes
+                venues[p[0]] = (lat, lon, cat)
             if i % 1_000_000 == 0 and i:
                 print(f"  scanned {i:,} venues, {len(venues):,} in {name}", flush=True)
     print(f"{len(venues):,} venues in {name}")
