@@ -10,6 +10,7 @@ The LBSN2Vec++ version (https://doi.org/10.4121/15112308) works too.
 Usage (standard library only, no installs; reads the zip directly, no need to unzip):
     python scripts/extract_city.py path/to/dataset_TIST2015.zip                # Bangalore (default)
     python scripts/extract_city.py path/to/unzipped_folder --city BLR
+    python extract_city.py .                     # run inside the unzipped folder; writes the file there
 Writes data/raw/dataset_TSMC2014_BLR.txt (a few MB). Then run:  python run_all.py
 """
 import argparse
@@ -29,6 +30,8 @@ BOXES = {
 
 
 def find(names, patterns):
+    # skip the hidden "__MACOSX/._name" copies that macOS-made zips carry
+    names = [n for n in names if "__MACOSX" not in n and not os.path.basename(n).startswith("._")]
     for p in patterns:
         hits = [n for n in names if fnmatch.fnmatch(os.path.basename(n).lower(), p)]
         if hits:
@@ -85,7 +88,8 @@ def main():
 
     # 2. check-ins at those venues: user, venue, utc time, timezone offset (minutes)
     cat_id = {}
-    out = Path(a.out) if a.out else ROOT / "data" / "raw" / f"dataset_TSMC2014_{a.city}.txt"
+    default = ROOT / "data" / "raw" if (ROOT / "src").is_dir() else Path.cwd()   # standalone copy: write next to you
+    out = Path(a.out) if a.out else default / f"dataset_TSMC2014_{a.city}.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     kept = 0
     with op(chk_f) as f, open(out, "w", encoding="utf-8", newline="\n") as g:
