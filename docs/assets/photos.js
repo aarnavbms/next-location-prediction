@@ -42,8 +42,10 @@ async function wikiSummary(name, cityName, signal) {
     if (t) try { s = await tryTitle(t); } catch (e) { if (e.name === "AbortError") throw e; }
   }
   if (!s) return null;
-  return { title: s.title, extract: s.extract, url: s.content_urls?.desktop?.page,
-           image: s.originalimage?.source || s.thumbnail?.source, thumb: s.thumbnail?.source };
+  // a 960 px copy instead of the full original (often 2,000+ px and several MB)
+  const ow = s.originalimage?.width || 0, t = s.thumbnail?.source;
+  const image = ow > 960 && t && /\/\d+px-/.test(t) ? t.replace(/\/\d+px-/, "/960px-") : (s.originalimage?.source || t);
+  return { title: s.title, extract: s.extract, url: s.content_urls?.desktop?.page, image, thumb: t };
 }
 
 const SKIP = /\b(map|logo|plan|diagram|flag|coat of arms|seal|icon|chart|locator|route|schematic)\b|\.(svg|pdf|tiff?|gif|webm|ogv)$/i;
