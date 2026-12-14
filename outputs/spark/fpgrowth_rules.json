@@ -1,0 +1,400 @@
+{
+ "NYC": {
+  "trips": 21300,
+  "min_support": 0.01,
+  "rules": [
+   {
+    "if": [
+     "Bus Station"
+    ],
+    "then": [
+     "Road"
+    ],
+    "confidence": 0.204,
+    "lift": 4.26,
+    "support": 0.011
+   },
+   {
+    "if": [
+     "Road"
+    ],
+    "then": [
+     "Bus Station"
+    ],
+    "confidence": 0.23,
+    "lift": 4.26,
+    "support": 0.011
+   },
+   {
+    "if": [
+     "Train Station",
+     "Home (private)"
+    ],
+    "then": [
+     "Subway"
+    ],
+    "confidence": 0.496,
+    "lift": 4.1,
+    "support": 0.0112
+   },
+   {
+    "if": [
+     "Road"
+    ],
+    "then": [
+     "Neighborhood"
+    ],
+    "confidence": 0.279,
+    "lift": 3.12,
+    "support": 0.0134
+   },
+   {
+    "if": [
+     "Subway",
+     "Home (private)"
+    ],
+    "then": [
+     "Train Station"
+    ],
+    "confidence": 0.285,
+    "lift": 2.54,
+    "support": 0.0112
+   },
+   {
+    "if": [
+     "Train Station"
+    ],
+    "then": [
+     "Subway"
+    ],
+    "confidence": 0.288,
+    "lift": 2.38,
+    "support": 0.0323
+   },
+   {
+    "if": [
+     "Subway"
+    ],
+    "then": [
+     "Train Station"
+    ],
+    "confidence": 0.267,
+    "lift": 2.38,
+    "support": 0.0323
+   },
+   {
+    "if": [
+     "Other Great Outdoors"
+    ],
+    "then": [
+     "Park"
+    ],
+    "confidence": 0.212,
+    "lift": 2.35,
+    "support": 0.0128
+   }
+  ],
+  "frequent_pairs": [
+   {
+    "items": [
+     "Subway",
+     "Home (private)"
+    ],
+    "trips": 834
+   },
+   {
+    "items": [
+     "Office",
+     "Bar"
+    ],
+    "trips": 809
+   },
+   {
+    "items": [
+     "Coffee Shop",
+     "Office"
+    ],
+    "trips": 775
+   },
+   {
+    "items": [
+     "Bar",
+     "Home (private)"
+    ],
+    "trips": 759
+   },
+   {
+    "items": [
+     "Train Station",
+     "Office"
+    ],
+    "trips": 718
+   }
+  ]
+ },
+ "TKY": {
+  "trips": 52811,
+  "min_support": 0.01,
+  "rules": [
+   {
+    "if": [
+     "University"
+    ],
+    "then": [
+     "College Academic Building"
+    ],
+    "confidence": 0.329,
+    "lift": 8.27,
+    "support": 0.0103
+   },
+   {
+    "if": [
+     "College Academic Building"
+    ],
+    "then": [
+     "University"
+    ],
+    "confidence": 0.258,
+    "lift": 8.27,
+    "support": 0.0103
+   },
+   {
+    "if": [
+     "Road"
+    ],
+    "then": [
+     "Bridge"
+    ],
+    "confidence": 0.26,
+    "lift": 4.51,
+    "support": 0.0109
+   },
+   {
+    "if": [
+     "Hobby Shop",
+     "Train Station"
+    ],
+    "then": [
+     "Bookstore"
+    ],
+    "confidence": 0.253,
+    "lift": 3.38,
+    "support": 0.0107
+   },
+   {
+    "if": [
+     "Hobby Shop"
+    ],
+    "then": [
+     "Bookstore"
+    ],
+    "confidence": 0.253,
+    "lift": 3.37,
+    "support": 0.0132
+   },
+   {
+    "if": [
+     "Hobby Shop",
+     "Train Station"
+    ],
+    "then": [
+     "Electronics Store"
+    ],
+    "confidence": 0.344,
+    "lift": 2.75,
+    "support": 0.0146
+   },
+   {
+    "if": [
+     "Hobby Shop"
+    ],
+    "then": [
+     "Electronics Store"
+    ],
+    "confidence": 0.33,
+    "lift": 2.64,
+    "support": 0.0172
+   },
+   {
+    "if": [
+     "Bookstore",
+     "Train Station"
+    ],
+    "then": [
+     "Electronics Store"
+    ],
+    "confidence": 0.313,
+    "lift": 2.51,
+    "support": 0.0173
+   }
+  ],
+  "frequent_pairs": [
+   {
+    "items": [
+     "Subway",
+     "Train Station"
+    ],
+    "trips": 11024
+   },
+   {
+    "items": [
+     "Electronics Store",
+     "Train Station"
+    ],
+    "trips": 5050
+   },
+   {
+    "items": [
+     "Mall",
+     "Train Station"
+    ],
+    "trips": 4532
+   },
+   {
+    "items": [
+     "Ramen / Noodle House",
+     "Train Station"
+    ],
+    "trips": 3661
+   },
+   {
+    "items": [
+     "Convenience Store",
+     "Train Station"
+    ],
+    "trips": 3656
+   }
+  ]
+ },
+ "BLR": {
+  "trips": 1213,
+  "min_support": 0.0247,
+  "rules": [
+   {
+    "if": [
+     "College Cafeteria"
+    ],
+    "then": [
+     "College & University"
+    ],
+    "confidence": 0.811,
+    "lift": 21.86,
+    "support": 0.0247
+   },
+   {
+    "if": [
+     "College & University"
+    ],
+    "then": [
+     "College Cafeteria"
+    ],
+    "confidence": 0.667,
+    "lift": 21.86,
+    "support": 0.0247
+   },
+   {
+    "if": [
+     "Shoe Store"
+    ],
+    "then": [
+     "Home (private)"
+    ],
+    "confidence": 0.87,
+    "lift": 6.07,
+    "support": 0.0387
+   },
+   {
+    "if": [
+     "Home (private)"
+    ],
+    "then": [
+     "Shoe Store"
+    ],
+    "confidence": 0.27,
+    "lift": 6.07,
+    "support": 0.0387
+   },
+   {
+    "if": [
+     "College Gym"
+    ],
+    "then": [
+     "Home (private)"
+    ],
+    "confidence": 0.854,
+    "lift": 5.95,
+    "support": 0.0289
+   },
+   {
+    "if": [
+     "Home (private)"
+    ],
+    "then": [
+     "College Gym"
+    ],
+    "confidence": 0.201,
+    "lift": 5.95,
+    "support": 0.0289
+   },
+   {
+    "if": [
+     "Mall"
+    ],
+    "then": [
+     "Multiplex"
+    ],
+    "confidence": 0.241,
+    "lift": 2.2,
+    "support": 0.0709
+   },
+   {
+    "if": [
+     "Multiplex"
+    ],
+    "then": [
+     "Mall"
+    ],
+    "confidence": 0.647,
+    "lift": 2.2,
+    "support": 0.0709
+   }
+  ],
+  "frequent_pairs": [
+   {
+    "items": [
+     "Multiplex",
+     "Mall"
+    ],
+    "trips": 86
+   },
+   {
+    "items": [
+     "Residential Building (Apartment / Condo)",
+     "Mall"
+    ],
+    "trips": 52
+   },
+   {
+    "items": [
+     "Shoe Store",
+     "Home (private)"
+    ],
+    "trips": 47
+   },
+   {
+    "items": [
+     "Home (private)",
+     "Mall"
+    ],
+    "trips": 45
+   },
+   {
+    "items": [
+     "Coworking Space",
+     "Residential Building (Apartment / Condo)"
+    ],
+    "trips": 41
+   }
+  ]
+ }
+}

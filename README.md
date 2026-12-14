@@ -83,7 +83,7 @@ raw TSMC2014 ──► dedup (10 min) ──► filter (≥10 check-ins per venu
 |---|---|
 | Download real data (checksums verified) | `scripts/download_data.py` |
 | Preprocessing (pandas) | `src/preprocess.py` |
-| Same pipeline in PySpark (global dataset scale) | `spark/spark_pipeline.py` |
+| Spark: Parquet data lake, Spark SQL, MLlib ALS and FP-Growth | `spark/spark_pipeline.py` |
 | Count models: popularity, Markov, Naive Bayes, hierarchical Bayesian | `src/models/count_models.py` |
 | LSTM with gated copy head, NumPy, hand-written backprop | `src/models/lstm_numpy.py` |
 | Two-stage GBDT re-ranker (vectorised features) | `src/models/ranker.py` |
@@ -119,8 +119,51 @@ neighbourhoods are in `src/landmarks.py`; the website picks the city up from `do
 The count models and preprocessing are deterministic. The LSTM's dropout masks are not seeded, so a re-run
 gives slightly different LSTM, ensemble and re-ranker numbers.
 
-The Spark job (`spark-submit spark/spark_pipeline.py`) needs `pyspark`. It was not executed in the
-build environment; the reported numbers come from the pandas implementation.
+The Spark job needs `pyspark` and Java; see the Apache Spark section below.
+
+## Apache Spark: the big-data layer
+
+`spark/spark_pipeline.py` runs the whole data side of the project on **Apache Spark 3.5.1 (PySpark)**.
+It was run on the real data in local mode on 2 cores (`local[2]`). The same code runs unchanged on a
+YARN, Kubernetes or standalone cluster: only `--master` changes.
+
+| Stage | What Spark does | Result |
+|---|---|---|
+| `ingest` | Reads the raw TSV files (one encoding per city), parses timestamps, writes a **Parquet data lake**, bronze layer partitioned by `city` | 107.8 MB of text → 19.8 MB of Parquet; 820,272 rows |
+| `clean` | Dedup with `lag` over a user window, iterative ≥10 filter with `left_semi` joins, trips with a running sum, exact `percentile` time split. Writes silver (clean check-ins) and gold (instances partitioned by `city`, `split`) | **Every count and split date matches the pandas pipeline exactly** for NYC, Tokyo and Bangalore (12 checks per city) |
+| `analytics` | Five **Spark SQL** queries over temp views: busiest hours, top categories, trip lengths, revisit share, most common category-to-category moves | `outputs/spark/sql_analytics.json` |
+| `models` | Popularity, popularity by time, global Markov-1 as `groupBy().count()` tables; ranks computed with window `rank()` and joins (no example × venue cross join); **MLlib ALS** (implicit feedback) tuned on validation | `outputs/spark/model_metrics.json` |
+| `rules` | **MLlib FP-Growth** over the set of venue categories in each trip | `outputs/spark/fpgrowth_rules.json` |
+
+Test results from Spark (Acc@1 / Acc@10 / MRR@20):
+
+| Model | NYC | Tokyo | Bangalore |
+|---|---|---|---|
+| Most popular | 0.006 / 0.033 / 0.013 | 0.030 / 0.133 / 0.062 | 0.009 / 0.037 / 0.021 |
+| Popular at this time | 0.009 / 0.047 / 0.021 | 0.033 / 0.136 / 0.065 | 0.005 / 0.082 / 0.028 |
+| Markov-1 (global) | 0.147 / 0.398 / 0.227 | 0.142 / 0.417 / 0.228 | 0.140 / 0.304 / 0.190 |
+| ALS, Spark MLlib | 0.086 / 0.511 / 0.210 | 0.064 / 0.445 / 0.171 | 0.233 / 0.626 / 0.355 |
+
+The first three are the same models as in the pandas code, and Spark reproduces their numbers (Markov-1
+differs in the 4th decimal because NumPy breaks float32 ties slightly differently). ALS is new: a
+matrix-factorisation recommender over user × venue visit counts. It has a strong Acc@10 because it learns
+each user's own places, but it ignores the current location, so it stays below the hierarchical Bayesian
+model and the GBDT re-ranker. The best ALS rank was the largest one tried (128); bigger ranks move it towards
+the "user's own favourites" baseline rather than adding anything new.
+
+FP-Growth finds which kinds of place go together in a trip (minimum support: 1% of trips, and at least 30
+trips). Examples: Bus Station ↔ Road (lift 4.3) and {Train Station, Home} → Subway (lift 4.1) in New York,
+University ↔ College Academic Building (lift 8.3) in Tokyo, Mall → Multiplex (lift 2.2) in Bangalore.
+
+Honest notes: one machine with 2 cores is not a cluster. On data this size, Spark's fixed overheads
+dominate, so 1 core and 2 cores take the same time to clean (about 28 s). Spark earns its keep on the
+global dataset (33M check-ins, 2.1 GB), which the same job reads with `--cities` once it is extracted. The
+headline models (Bayesian, LSTM, re-ranker) are still trained with the NumPy code.
+
+```bash
+pip install pyspark==3.5.1           # needs Java 17 or 21
+python spark/spark_pipeline.py       # all stages; or --stages ingest clean analytics models rules
+```
 
 ## Leakage protocol
 

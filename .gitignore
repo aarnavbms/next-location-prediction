@@ -8,3 +8,8 @@ outputs/results/*/lstm_test.pkl
 __pycache__/
 *.pyc
 .DS_Store
+# Spark data lake (rebuilt by spark/spark_pipeline.py)
+data/lake/
+spark-warehouse/
+metastore_db/
+derby.log

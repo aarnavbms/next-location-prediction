@@ -55,5 +55,5 @@ def fetch(city):
 
 
 if __name__ == "__main__":
-    for c in RAW_FILES:
+    for c in RAW_MD5:   # NYC and Tokyo; Bangalore comes from scripts/extract_city.py
         fetch(c)

@@ -1,0 +1,351 @@
+{
+ "busiest_hours": {
+  "sql": "SELECT city, CASE WHEN weekend = 1 THEN 'weekend' ELSE 'weekday' END AS day, hour, n FROM (SELECT city, weekend, hour, COUNT(*) AS n, ROW_NUMBER() OVER (PARTITION BY city, weekend ORDER BY COUNT(*) DESC) AS r FROM checkins GROUP BY city, weekend, hour) WHERE r <= 2 ORDER BY city, day, n DESC",
+  "rows": [
+   {
+    "city": "BLR",
+    "day": "weekday",
+    "hour": 19,
+    "n": 466
+   },
+   {
+    "city": "BLR",
+    "day": "weekday",
+    "hour": 13,
+    "n": 447
+   },
+   {
+    "city": "BLR",
+    "day": "weekend",
+    "hour": 18,
+    "n": 180
+   },
+   {
+    "city": "BLR",
+    "day": "weekend",
+    "hour": 16,
+    "n": 175
+   },
+   {
+    "city": "NYC",
+    "day": "weekday",
+    "hour": 8,
+    "n": 10174
+   },
+   {
+    "city": "NYC",
+    "day": "weekday",
+    "hour": 9,
+    "n": 9126
+   },
+   {
+    "city": "NYC",
+    "day": "weekend",
+    "hour": 15,
+    "n": 2274
+   },
+   {
+    "city": "NYC",
+    "day": "weekend",
+    "hour": 14,
+    "n": 2216
+   },
+   {
+    "city": "TKY",
+    "day": "weekday",
+    "hour": 19,
+    "n": 34412
+   },
+   {
+    "city": "TKY",
+    "day": "weekday",
+    "hour": 18,
+    "n": 34028
+   },
+   {
+    "city": "TKY",
+    "day": "weekend",
+    "hour": 17,
+    "n": 12510
+   },
+   {
+    "city": "TKY",
+    "day": "weekend",
+    "hour": 16,
+    "n": 11601
+   }
+  ]
+ },
+ "top_categories": {
+  "sql": "SELECT city, venueCategory, n, ROUND(100 * n / SUM(n) OVER (PARTITION BY city), 1) AS pct FROM (SELECT city, venueCategory, COUNT(*) AS n, ROW_NUMBER() OVER (PARTITION BY city ORDER BY COUNT(*) DESC) AS r FROM checkins GROUP BY city, venueCategory) WHERE r <= 5 ORDER BY city, n DESC",
+  "rows": [
+   {
+    "city": "BLR",
+    "venueCategory": "Office",
+    "n": 841,
+    "pct": 28.1
+   },
+   {
+    "city": "BLR",
+    "venueCategory": "Mall",
+    "n": 740,
+    "pct": 24.7
+   },
+   {
+    "city": "BLR",
+    "venueCategory": "Home (private)",
+    "n": 521,
+    "pct": 17.4
+   },
+   {
+    "city": "BLR",
+    "venueCategory": "Residential Building (Apartment / Condo)",
+    "n": 506,
+    "pct": 16.9
+   },
+   {
+    "city": "BLR",
+    "venueCategory": "Caf\u00e9",
+    "n": 386,
+    "pct": 12.9
+   },
+   {
+    "city": "NYC",
+    "venueCategory": "Home (private)",
+    "n": 13126,
+    "pct": 26.2
+   },
+   {
+    "city": "NYC",
+    "venueCategory": "Office",
+    "n": 10506,
+    "pct": 21.0
+   },
+   {
+    "city": "NYC",
+    "venueCategory": "Bar",
+    "n": 9949,
+    "pct": 19.9
+   },
+   {
+    "city": "NYC",
+    "venueCategory": "Subway",
+    "n": 8514,
+    "pct": 17.0
+   },
+   {
+    "city": "NYC",
+    "venueCategory": "Gym / Fitness Center",
+    "n": 7970,
+    "pct": 15.9
+   },
+   {
+    "city": "TKY",
+    "venueCategory": "Train Station",
+    "n": 198378,
+    "pct": 73.6
+   },
+   {
+    "city": "TKY",
+    "venueCategory": "Subway",
+    "n": 41330,
+    "pct": 15.3
+   },
+   {
+    "city": "TKY",
+    "venueCategory": "Electronics Store",
+    "n": 10079,
+    "pct": 3.7
+   },
+   {
+    "city": "TKY",
+    "venueCategory": "Mall",
+    "n": 10011,
+    "pct": 3.7
+   },
+   {
+    "city": "TKY",
+    "venueCategory": "Convenience Store",
+    "n": 9868,
+    "pct": 3.7
+   }
+  ]
+ },
+ "trips": {
+  "sql": "SELECT city, COUNT(*) AS trips, ROUND(AVG(stops), 2) AS avg_stops, ROUND(100 * AVG(CASE WHEN stops >= 3 THEN 1 ELSE 0 END), 1) AS pct_3_plus_stops FROM (SELECT city, userId, trip, COUNT(*) AS stops FROM checkins GROUP BY city, userId, trip) GROUP BY city ORDER BY city",
+  "rows": [
+   {
+    "city": "BLR",
+    "trips": 4152,
+    "avg_stops": 1.97,
+    "pct_3_plus_stops": 16.8
+   },
+   {
+    "city": "NYC",
+    "trips": 47072,
+    "avg_stops": 3.12,
+    "pct_3_plus_stops": 30.1
+   },
+   {
+    "city": "TKY",
+    "trips": 108051,
+    "avg_stops": 4.13,
+    "pct_3_plus_stops": 41.3
+   }
+  ]
+ },
+ "revisit_share": {
+  "sql": "SELECT city, split, COUNT(*) AS examples, ROUND(100 * AVG(CAST(revisit AS INT)), 1) AS pct_revisits FROM instances GROUP BY city, split ORDER BY city, split",
+  "rows": [
+   {
+    "city": "BLR",
+    "split": "test",
+    "examples": 572,
+    "pct_revisits": 83.0
+   },
+   {
+    "city": "BLR",
+    "split": "train",
+    "examples": 3021,
+    "pct_revisits": 80.3
+   },
+   {
+    "city": "BLR",
+    "split": "val",
+    "examples": 418,
+    "pct_revisits": 85.2
+   },
+   {
+    "city": "NYC",
+    "split": "test",
+    "examples": 17659,
+    "pct_revisits": 83.5
+   },
+   {
+    "city": "NYC",
+    "split": "train",
+    "examples": 71888,
+    "pct_revisits": 77.1
+   },
+   {
+    "city": "NYC",
+    "split": "val",
+    "examples": 10229,
+    "pct_revisits": 79.8
+   },
+   {
+    "city": "TKY",
+    "split": "test",
+    "examples": 64564,
+    "pct_revisits": 78.8
+   },
+   {
+    "city": "TKY",
+    "split": "train",
+    "examples": 233776,
+    "pct_revisits": 71.5
+   },
+   {
+    "city": "TKY",
+    "split": "val",
+    "examples": 39410,
+    "pct_revisits": 76.6
+   }
+  ]
+ },
+ "top_category_moves": {
+  "sql": "WITH cat AS (SELECT city, venueId, FIRST(venueCategory) AS c FROM checkins GROUP BY city, venueId), moves AS (SELECT i.city, p.c AS from_cat, i.target_cat AS to_cat, COUNT(*) AS n FROM instances i JOIN cat p ON p.city = i.city AND p.venueId = i.prev_v WHERE p.c <> i.target_cat GROUP BY i.city, p.c, i.target_cat) SELECT city, from_cat, to_cat, n FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY city ORDER BY n DESC) AS r FROM moves) WHERE r <= 5 ORDER BY city, n DESC",
+  "rows": [
+   {
+    "city": "BLR",
+    "from_cat": "Mall",
+    "to_cat": "Multiplex",
+    "n": 71
+   },
+   {
+    "city": "BLR",
+    "from_cat": "Office",
+    "to_cat": "Coworking Space",
+    "n": 44
+   },
+   {
+    "city": "BLR",
+    "from_cat": "College & University",
+    "to_cat": "College Cafeteria",
+    "n": 36
+   },
+   {
+    "city": "BLR",
+    "from_cat": "Residential Building (Apartment / Condo)",
+    "to_cat": "Coworking Space",
+    "n": 34
+   },
+   {
+    "city": "BLR",
+    "from_cat": "Coworking Space",
+    "to_cat": "Residential Building (Apartment / Condo)",
+    "n": 34
+   },
+   {
+    "city": "NYC",
+    "from_cat": "Train Station",
+    "to_cat": "Subway",
+    "n": 661
+   },
+   {
+    "city": "NYC",
+    "from_cat": "Subway",
+    "to_cat": "Train Station",
+    "n": 655
+   },
+   {
+    "city": "NYC",
+    "from_cat": "Coffee Shop",
+    "to_cat": "Office",
+    "n": 557
+   },
+   {
+    "city": "NYC",
+    "from_cat": "Home (private)",
+    "to_cat": "Subway",
+    "n": 499
+   },
+   {
+    "city": "NYC",
+    "from_cat": "Subway",
+    "to_cat": "Home (private)",
+    "n": 421
+   },
+   {
+    "city": "TKY",
+    "from_cat": "Subway",
+    "to_cat": "Train Station",
+    "n": 9345
+   },
+   {
+    "city": "TKY",
+    "from_cat": "Train Station",
+    "to_cat": "Subway",
+    "n": 9022
+   },
+   {
+    "city": "TKY",
+    "from_cat": "Train Station",
+    "to_cat": "Electronics Store",
+    "n": 2746
+   },
+   {
+    "city": "TKY",
+    "from_cat": "Train Station",
+    "to_cat": "Convenience Store",
+    "n": 2744
+   },
+   {
+    "city": "TKY",
+    "from_cat": "Train Station",
+    "to_cat": "Mall",
+    "n": 2684
+   }
+  ]
+ }
+}

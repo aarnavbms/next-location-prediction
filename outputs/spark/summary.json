@@ -1,0 +1,423 @@
+{
+ "spark_version": "3.5.1",
+ "master": "local[2]",
+ "cores": 2,
+ "cities": [
+  "NYC",
+  "TKY",
+  "BLR"
+ ],
+ "lake": {
+  "raw_text_mb": 107.8,
+  "bronze_parquet_mb": 19.8,
+  "rows": {
+   "NYC": 227428,
+   "TKY": 573703,
+   "BLR": 19141
+  },
+  "silver_parquet_mb": 14.1,
+  "gold_parquet_mb": 8.3
+ },
+ "clean": {
+  "NYC": {
+   "raw_checkins": 227428,
+   "after_dedup": 226236,
+   "checkins": 146848,
+   "users": 1083,
+   "venues": 5113,
+   "instances": 99776,
+   "inst_train": 71888,
+   "inst_val": 10229,
+   "inst_test": 17659,
+   "val_start": "2012-09-05",
+   "test_start": "2012-11-23",
+   "test_revisit_share": 0.835
+  },
+  "TKY": {
+   "raw_checkins": 573703,
+   "after_dedup": 571738,
+   "checkins": 445801,
+   "users": 2293,
+   "venues": 7858,
+   "instances": 337750,
+   "inst_train": 233776,
+   "inst_val": 39410,
+   "inst_test": 64564,
+   "val_start": "2012-11-07",
+   "test_start": "2012-12-10",
+   "test_revisit_share": 0.7881
+  },
+  "BLR": {
+   "raw_checkins": 19141,
+   "after_dedup": 19072,
+   "checkins": 8163,
+   "users": 156,
+   "venues": 345,
+   "instances": 4011,
+   "inst_train": 3021,
+   "inst_val": 418,
+   "inst_test": 572,
+   "val_start": "2013-02-25",
+   "test_start": "2013-04-12",
+   "test_revisit_share": 0.8304
+  }
+ },
+ "verification": {
+  "NYC": {
+   "checked": true,
+   "all_match": true,
+   "fields": {
+    "raw_checkins": {
+     "spark": 227428,
+     "pandas": 227428,
+     "match": true
+    },
+    "after_dedup": {
+     "spark": 226236,
+     "pandas": 226236,
+     "match": true
+    },
+    "checkins": {
+     "spark": 146848,
+     "pandas": 146848,
+     "match": true
+    },
+    "users": {
+     "spark": 1083,
+     "pandas": 1083,
+     "match": true
+    },
+    "venues": {
+     "spark": 5113,
+     "pandas": 5113,
+     "match": true
+    },
+    "instances": {
+     "spark": 99776,
+     "pandas": 99776,
+     "match": true
+    },
+    "inst_train": {
+     "spark": 71888,
+     "pandas": 71888,
+     "match": true
+    },
+    "inst_val": {
+     "spark": 10229,
+     "pandas": 10229,
+     "match": true
+    },
+    "inst_test": {
+     "spark": 17659,
+     "pandas": 17659,
+     "match": true
+    },
+    "val_start": {
+     "spark": "2012-09-05",
+     "pandas": "2012-09-05",
+     "match": true
+    },
+    "test_start": {
+     "spark": "2012-11-23",
+     "pandas": "2012-11-23",
+     "match": true
+    },
+    "test_revisit_share": {
+     "spark": 0.835,
+     "pandas": 0.835,
+     "match": true
+    }
+   }
+  },
+  "TKY": {
+   "checked": true,
+   "all_match": true,
+   "fields": {
+    "raw_checkins": {
+     "spark": 573703,
+     "pandas": 573703,
+     "match": true
+    },
+    "after_dedup": {
+     "spark": 571738,
+     "pandas": 571738,
+     "match": true
+    },
+    "checkins": {
+     "spark": 445801,
+     "pandas": 445801,
+     "match": true
+    },
+    "users": {
+     "spark": 2293,
+     "pandas": 2293,
+     "match": true
+    },
+    "venues": {
+     "spark": 7858,
+     "pandas": 7858,
+     "match": true
+    },
+    "instances": {
+     "spark": 337750,
+     "pandas": 337750,
+     "match": true
+    },
+    "inst_train": {
+     "spark": 233776,
+     "pandas": 233776,
+     "match": true
+    },
+    "inst_val": {
+     "spark": 39410,
+     "pandas": 39410,
+     "match": true
+    },
+    "inst_test": {
+     "spark": 64564,
+     "pandas": 64564,
+     "match": true
+    },
+    "val_start": {
+     "spark": "2012-11-07",
+     "pandas": "2012-11-07",
+     "match": true
+    },
+    "test_start": {
+     "spark": "2012-12-10",
+     "pandas": "2012-12-10",
+     "match": true
+    },
+    "test_revisit_share": {
+     "spark": 0.7881,
+     "pandas": 0.7881,
+     "match": true
+    }
+   }
+  },
+  "BLR": {
+   "checked": true,
+   "all_match": true,
+   "fields": {
+    "raw_checkins": {
+     "spark": 19141,
+     "pandas": 19141,
+     "match": true
+    },
+    "after_dedup": {
+     "spark": 19072,
+     "pandas": 19072,
+     "match": true
+    },
+    "checkins": {
+     "spark": 8163,
+     "pandas": 8163,
+     "match": true
+    },
+    "users": {
+     "spark": 156,
+     "pandas": 156,
+     "match": true
+    },
+    "venues": {
+     "spark": 345,
+     "pandas": 345,
+     "match": true
+    },
+    "instances": {
+     "spark": 4011,
+     "pandas": 4011,
+     "match": true
+    },
+    "inst_train": {
+     "spark": 3021,
+     "pandas": 3021,
+     "match": true
+    },
+    "inst_val": {
+     "spark": 418,
+     "pandas": 418,
+     "match": true
+    },
+    "inst_test": {
+     "spark": 572,
+     "pandas": 572,
+     "match": true
+    },
+    "val_start": {
+     "spark": "2013-02-25",
+     "pandas": "2013-02-25",
+     "match": true
+    },
+    "test_start": {
+     "spark": "2013-04-12",
+     "pandas": "2013-04-12",
+     "match": true
+    },
+    "test_revisit_share": {
+     "spark": 0.8304,
+     "pandas": 0.8304,
+     "match": true
+    }
+   }
+  }
+ },
+ "seconds": {
+  "ingest": 12.7,
+  "clean": 25.6,
+  "analytics": 10.5,
+  "models": 897.7,
+  "rules": 5.4,
+  "total": 951.9
+ },
+ "model_comparison": {
+  "NYC": {
+   "Most popular": {
+    "spark": {
+     "Acc@1": 0.006116,
+     "Acc@10": 0.032844,
+     "MRR": 0.013204
+    },
+    "pandas": {
+     "Acc@1": 0.006116,
+     "Acc@10": 0.032844,
+     "MRR": 0.013204
+    }
+   },
+   "Popular at this time": {
+    "spark": {
+     "Acc@1": 0.00923,
+     "Acc@10": 0.046945,
+     "MRR": 0.020598
+    },
+    "pandas": {
+     "Acc@1": 0.00923,
+     "Acc@10": 0.046945,
+     "MRR": 0.020598
+    }
+   },
+   "Markov-1 (global)": {
+    "spark": {
+     "Acc@1": 0.146951,
+     "Acc@10": 0.398041,
+     "MRR": 0.227432
+    },
+    "pandas": {
+     "Acc@1": 0.146271,
+     "Acc@10": 0.398041,
+     "MRR": 0.227289
+    }
+   },
+   "ALS (Spark MLlib)": {
+    "spark": {
+     "Acc@1": 0.085565,
+     "Acc@10": 0.511014,
+     "MRR": 0.209656
+    },
+    "pandas": null
+   }
+  },
+  "TKY": {
+   "Most popular": {
+    "spark": {
+     "Acc@1": 0.030156,
+     "Acc@10": 0.133093,
+     "MRR": 0.062059
+    },
+    "pandas": {
+     "Acc@1": 0.030156,
+     "Acc@10": 0.133093,
+     "MRR": 0.062059
+    }
+   },
+   "Popular at this time": {
+    "spark": {
+     "Acc@1": 0.032743,
+     "Acc@10": 0.135726,
+     "MRR": 0.064456
+    },
+    "pandas": {
+     "Acc@1": 0.032743,
+     "Acc@10": 0.135726,
+     "MRR": 0.064456
+    }
+   },
+   "Markov-1 (global)": {
+    "spark": {
+     "Acc@1": 0.141937,
+     "Acc@10": 0.417136,
+     "MRR": 0.227962
+    },
+    "pandas": {
+     "Acc@1": 0.141596,
+     "Acc@10": 0.417106,
+     "MRR": 0.227926
+    }
+   },
+   "ALS (Spark MLlib)": {
+    "spark": {
+     "Acc@1": 0.06406,
+     "Acc@10": 0.445326,
+     "MRR": 0.170694
+    },
+    "pandas": null
+   }
+  },
+  "BLR": {
+   "Most popular": {
+    "spark": {
+     "Acc@1": 0.008741,
+     "Acc@10": 0.036713,
+     "MRR": 0.020929
+    },
+    "pandas": {
+     "Acc@1": 0.008741,
+     "Acc@10": 0.036713,
+     "MRR": 0.020929
+    }
+   },
+   "Popular at this time": {
+    "spark": {
+     "Acc@1": 0.005245,
+     "Acc@10": 0.082168,
+     "MRR": 0.028142
+    },
+    "pandas": {
+     "Acc@1": 0.005245,
+     "Acc@10": 0.082168,
+     "MRR": 0.028142
+    }
+   },
+   "Markov-1 (global)": {
+    "spark": {
+     "Acc@1": 0.13986,
+     "Acc@10": 0.304196,
+     "MRR": 0.190336
+    },
+    "pandas": {
+     "Acc@1": 0.13986,
+     "Acc@10": 0.304196,
+     "MRR": 0.190336
+    }
+   },
+   "ALS (Spark MLlib)": {
+    "spark": {
+     "Acc@1": 0.232517,
+     "Acc@10": 0.625874,
+     "MRR": 0.355177
+    },
+    "pandas": null
+   }
+  }
+ },
+ "scaling": {
+  "local[1]": {
+   "ingest": 14.2,
+   "clean": 28.0
+  },
+  "local[2]": {
+   "ingest": 14.2,
+   "clean": 28.4
+  }
+ }
+}

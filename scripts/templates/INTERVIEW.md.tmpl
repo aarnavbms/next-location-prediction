@@ -64,10 +64,21 @@ history differently. So say "in the same range", never "better than".
 
 **Why is this a big-data problem?** Volume (the global version is 33M check-ins in 415 cities),
 sparsity (long-tailed users and venues), and every model's statistics are counts that parallelise.
-`spark/spark_pipeline.py` does the same pipeline with window functions (`lag` for dedup and
-sessions), broadcast joins, `approxQuantile` for the time split, and `groupBy().count()` for the
-Markov and Bayesian sufficient statistics. Be honest: the reported numbers come from the pandas
-version, because the Spark script wasn't run in the build environment.
+`spark/spark_pipeline.py` runs the data side on Apache Spark 3.5.1: a Parquet data lake
+(bronze → silver → gold), cleaning with window functions (`lag` for dedup and trips) and
+`left_semi` joins, an exact `percentile` time split, Spark SQL analytics, count models as
+`groupBy().count()`, MLlib ALS and FP-Growth. Every cleaned count and split date matches the
+pandas pipeline exactly. Be precise about scale: it ran in local mode on 2 cores, which is the same
+code a cluster runs but not a cluster. The headline models are still the NumPy ones.
+
+**What did Spark add beyond pandas?** Two MLlib models. ALS (implicit-feedback matrix
+factorisation) gets Acc@10 0.51 in NYC because it learns each user's places, but it ignores where
+the user is now, so it stays below the Bayesian model. FP-Growth mines trips for categories that
+go together, e.g. Bus Station ↔ Road (lift 4.3) in NYC and Mall → Multiplex in Bangalore.
+
+**Did more cores make it faster?** No: 1 and 2 cores both clean the data in about 28 s. With
+800k rows, Spark's start-up and shuffle overheads dominate. It pays off on the 33M-row global
+file, which the same job handles by adding cities.
 
 **Why not a random train/test split?** Check-ins are a time series. A random split lets the model
 see a user's future visits, which inflates accuracy and doesn't match deployment.
@@ -94,8 +105,8 @@ at Acc@1, because nothing in their history points there. Category-level predicti
 ({NYC_CAT} Acc@1 in NYC), which is why a product would combine the two.
 
 **How would you improve it?** Graph models of the venue transition network (GNNs, like GETNext),
-time-aware attention instead of an LSTM, per-segment hyperparameters, and serving on the global
-dataset with Spark. Also a calibrated "explore" model for new places.
+time-aware attention instead of an LSTM, per-segment hyperparameters, and running the Spark job on the
+global dataset on a real cluster. Also a calibrated "explore" model for new places.
 
 **Privacy?** Check-ins reveal homes and routines. The site never shows home or residential
 locations and strips them from predictions. Replay trips have no user ids or dates. Venue names
