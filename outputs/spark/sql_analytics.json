@@ -77,97 +77,97 @@
   ]
  },
  "top_categories": {
-  "sql": "SELECT city, venueCategory, n, ROUND(100 * n / SUM(n) OVER (PARTITION BY city), 1) AS pct FROM (SELECT city, venueCategory, COUNT(*) AS n, ROW_NUMBER() OVER (PARTITION BY city ORDER BY COUNT(*) DESC) AS r FROM checkins GROUP BY city, venueCategory) WHERE r <= 5 ORDER BY city, n DESC",
+  "sql": "SELECT city, venueCategory, n, ROUND(100 * n / total, 1) AS pct FROM (SELECT city, venueCategory, COUNT(*) AS n, SUM(COUNT(*)) OVER (PARTITION BY city) AS total, ROW_NUMBER() OVER (PARTITION BY city ORDER BY COUNT(*) DESC) AS r FROM checkins GROUP BY city, venueCategory) WHERE r <= 5 ORDER BY city, n DESC",
   "rows": [
    {
     "city": "BLR",
     "venueCategory": "Office",
     "n": 841,
-    "pct": 28.1
+    "pct": 10.3
    },
    {
     "city": "BLR",
     "venueCategory": "Mall",
     "n": 740,
-    "pct": 24.7
+    "pct": 9.1
    },
    {
     "city": "BLR",
     "venueCategory": "Home (private)",
     "n": 521,
-    "pct": 17.4
+    "pct": 6.4
    },
    {
     "city": "BLR",
     "venueCategory": "Residential Building (Apartment / Condo)",
     "n": 506,
-    "pct": 16.9
+    "pct": 6.2
    },
    {
     "city": "BLR",
     "venueCategory": "Caf\u00e9",
     "n": 386,
-    "pct": 12.9
+    "pct": 4.7
    },
    {
     "city": "NYC",
     "venueCategory": "Home (private)",
     "n": 13126,
-    "pct": 26.2
+    "pct": 8.9
    },
    {
     "city": "NYC",
     "venueCategory": "Office",
     "n": 10506,
-    "pct": 21.0
+    "pct": 7.2
    },
    {
     "city": "NYC",
     "venueCategory": "Bar",
     "n": 9949,
-    "pct": 19.9
+    "pct": 6.8
    },
    {
     "city": "NYC",
     "venueCategory": "Subway",
     "n": 8514,
-    "pct": 17.0
+    "pct": 5.8
    },
    {
     "city": "NYC",
     "venueCategory": "Gym / Fitness Center",
     "n": 7970,
-    "pct": 15.9
+    "pct": 5.4
    },
    {
     "city": "TKY",
     "venueCategory": "Train Station",
     "n": 198378,
-    "pct": 73.6
+    "pct": 44.5
    },
    {
     "city": "TKY",
     "venueCategory": "Subway",
     "n": 41330,
-    "pct": 15.3
+    "pct": 9.3
    },
    {
     "city": "TKY",
     "venueCategory": "Electronics Store",
     "n": 10079,
-    "pct": 3.7
+    "pct": 2.3
    },
    {
     "city": "TKY",
     "venueCategory": "Mall",
     "n": 10011,
-    "pct": 3.7
+    "pct": 2.2
    },
    {
     "city": "TKY",
     "venueCategory": "Convenience Store",
     "n": 9868,
-    "pct": 3.7
+    "pct": 2.2
    }
   ]
  },

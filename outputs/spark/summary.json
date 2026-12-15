@@ -265,10 +265,10 @@
  "seconds": {
   "ingest": 12.7,
   "clean": 25.6,
-  "analytics": 10.5,
+  "analytics": 13.1,
   "models": 897.7,
   "rules": 5.4,
-  "total": 951.9
+  "total": 954.5
  },
  "model_comparison": {
   "NYC": {

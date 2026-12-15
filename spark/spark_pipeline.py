@@ -224,8 +224,9 @@ def analytics(spark):
                   FROM checkins GROUP BY city, weekend, hour)
             WHERE r <= 2 ORDER BY city, day, n DESC""",
         "top_categories": """
-            SELECT city, venueCategory, n, ROUND(100 * n / SUM(n) OVER (PARTITION BY city), 1) AS pct
+            SELECT city, venueCategory, n, ROUND(100 * n / total, 1) AS pct
             FROM (SELECT city, venueCategory, COUNT(*) AS n,
+                         SUM(COUNT(*)) OVER (PARTITION BY city) AS total,
                          ROW_NUMBER() OVER (PARTITION BY city ORDER BY COUNT(*) DESC) AS r
                   FROM checkins GROUP BY city, venueCategory)
             WHERE r <= 5 ORDER BY city, n DESC""",
