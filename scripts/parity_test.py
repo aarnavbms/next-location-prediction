@@ -4,7 +4,8 @@ Check that the browser models (docs/assets/models.js) give the same predictions 
 For random demo trips it compares
   1. Python reference (float32 weights)  vs  Python with the int8-quantised export  -> quantisation error
   2. Python with exported weights        vs  JavaScript (Node)                      -> implementation parity
-on the top-10 lists of the LSTM, Bayesian and Markov models.
+on the top-10 lists of the three site models: LSTM + Markov, Bayesian (hierarchical Markov) and the Ensemble
+(LSTM + Bayesian + Markov), plus the Markov member the ensemble uses.
     python scripts/parity_test.py NYC
 """
 import json
@@ -40,7 +41,7 @@ q = dict(L)
 q["Ev"] = L["Ev"].astype(np.float32) * L["Ev_s"][:, None]
 q["Wo"] = L["Wo"].astype(np.float32) * L["Wo_s"][None, :]
 q["Eu_last"] = L["Eu_unknown"]
-fl = pickle.load(open(RES_DIR / city / "lstm_test.pkl", "rb"))["p"]
+fl = pickle.load(open(RES_DIR / city / "three" / "lstm_test.pkl", "rb"))["p"]
 fl = dict(fl, Eu_last=fl["Eu"][-1])
 cfg = meta["lstm"]
 
@@ -59,7 +60,7 @@ def trip_feats(trip, tgt, tau, decay_tr=False):
     return vis, tr, hv, last
 
 
-def lstm_py(p, trip, tgt):
+def lstm_py(p, trip, tgt, mask=True):
     H = cfg["H"]
     sig = lambda x: 0.5 * (1 + np.tanh(0.5 * x))
     h, c = np.zeros(H, np.float32), np.zeros(H, np.float32)
@@ -71,9 +72,14 @@ def lstm_py(p, trip, tgt):
     gb = int(np.searchsorted(cfg["gap_edges_h"], (tgt["t"] - trip[-1][1]) / 3600))
     O = np.concatenate([h, p["Et"][tgt["hour"]], p["Ew"][tgt["weekend"]], p["Eg"][gb], p["Eu_last"]])
     vis, tr, hv, last = trip_feats(trip, tgt, cfg["copy_tau"])
-    F = np.stack([np.log1p(vis), np.log1p(tr), np.log1p(hv), np.exp(-(tgt["t"] - last) / (7 * DAY))])
+    feats = [np.log1p(vis), np.log1p(tr), np.log1p(hv), np.exp(-(tgt["t"] - last) / (7 * DAY))]
+    if len(p["cp"]) > 4:                                  # Markov copy feature: crowd transitions from the last stop
+        feats.append(np.log1p(crowd_row(trip[-1][0])))
+    F = np.stack(feats)
     lg = O @ p["Wo"] + p["bo"] + (p["cp"] + O @ p["Wg"]) @ F
-    P = np.exp(lg - lg.max()); P[priv] = 0
+    P = np.exp(lg - lg.max())
+    if mask:
+        P[priv] = 0
     return P / P.sum()
 
 
@@ -88,7 +94,33 @@ def dist_from(v0):
     return np.where(np.isnan(d), 50.0, d)
 
 
-def bayes_py(trip, tgt):
+def crowd_row(prev):
+    ip = crowd["T_indptr"]
+    row = np.zeros(V); row[crowd["T_indices"][ip[prev]:ip[prev + 1]]] = crowd["T_counts"][ip[prev]:ip[prev + 1]]
+    return row
+
+
+def markov_py(trip, tgt, mask=True):
+    row = crowd_row(trip[-1][0]); tot = row.sum()
+    G = row / tot if tot > 0 else crowd["pop"].astype(float)
+    _, tr, _, _ = trip_feats(trip, tgt, None)
+    lam = meta.get("markov_lam", 0)
+    P = (lam * tr / tr.sum() + (1 - lam) * G if tr.sum() > 0 else G) + 1e-3 * crowd["pop"]
+    if mask:
+        P[priv] = 0
+    return P / P.sum()
+
+
+def ensemble_py(p, trip, tgt):
+    w = meta["ensemble_w"]
+    L = w["lstm"] * np.log(lstm_py(p, trip, tgt, False) + 1e-9) + w["bayes"] * np.log(bayes_py(trip, tgt, False) + 1e-9)
+    if w["markov"] > 0:
+        L = L + w["markov"] * np.log(markov_py(trip, tgt, False) + 1e-9)
+    P = np.exp(L - L.max()); P[priv] = 0
+    return P / P.sum()
+
+
+def bayes_py(trip, tgt, mask=True):
     b = meta["bhm"]
     prev = trip[-1][0]
     ip = crowd["T_indptr"]
@@ -100,7 +132,8 @@ def bayes_py(trip, tgt):
     P = (tr + b["alpha"] * Q) / (tr.sum() + b["alpha"])
     if b["w"] > 0:                                        # power-law distance prior from the current venue
         P = P * (dist_from(prev) + 0.1) ** (-b["w"])
-    P[priv] = 0
+    if mask:
+        P[priv] = 0
     return P / P.sum()
 
 
@@ -122,12 +155,14 @@ node = subprocess.run(["node", str(ROOT / "scripts" / "parity_runner.mjs"), str(
                       capture_output=True, text=True, check=True)
 js = json.loads(node.stdout)
 ov = lambda a, b: len(set(a) & set(b)) / len(a)
-res = {"quant_lstm": [], "js_lstm": [], "js_bayes": [], "js_lstm_p_maxdiff": []}
+res = {"quant_lstm": [], "js_lstm": [], "js_bayes": [], "js_markov": [], "js_ensemble": [], "js_lstm_p_maxdiff": []}
 for tr, j in zip(trips, js):
     Pf = lstm_py(fl, tr["trip"], tr["target"]); Pq = lstm_py(q, tr["trip"], tr["target"])
     res["quant_lstm"].append(ov(top(Pf), top(Pq)))
     res["js_lstm"].append(ov(top(Pq), [x["v"] for x in j["lstm"]]))
     res["js_lstm_p_maxdiff"].append(max(abs(Pq[x["v"]] - x["p"]) for x in j["lstm"]))
     res["js_bayes"].append(ov(top(bayes_py(tr["trip"], tr["target"])), [x["v"] for x in j["bayes"]]))
+    res["js_markov"].append(ov(top(markov_py(tr["trip"], tr["target"])), [x["v"] for x in j["markov"]]))
+    res["js_ensemble"].append(ov(top(ensemble_py(q, tr["trip"], tr["target"])), [x["v"] for x in j["ensemble"]]))
 for k, v in res.items():
     print(f"{k:22s} mean={np.mean(v):.4f} min={np.min(v):.4f}")

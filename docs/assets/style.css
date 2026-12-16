@@ -147,3 +147,17 @@ td .sw { display: inline-block; width: 6px; height: 6px; border-radius: 50%; mar
   .top nav a:not(#code-link) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* three-model results */
+.fig-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.fig-head h3, .roc-grid h3 { font-size: 1.15rem; font-style: italic; }
+.sub-h { margin-top: 3rem; }
+.roc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.roc-grid .chart-fig { margin: 0; }
+.roc-grid + .table-wrap { margin-top: 1.25rem; }
+.insights.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.models.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .roc-grid, .insights.two, .models.three { grid-template-columns: 1fr; } }
+#tbl-models td[rowspan] { vertical-align: top; }
+#tbl-models tr.cur td:not([rowspan]) { background: var(--esp-06); }
+#tbl-models td.k { text-align: right; font: 400 14px "Jost", sans-serif; }

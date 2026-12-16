@@ -11,5 +11,6 @@ const out = trips.map(({ trip, target }) => ({
   lstm: model.predict("lstm", trip, target, 10),
   bayes: model.predict("bayes", trip, target, 10),
   markov: model.predict("markov", trip, target, 10),
+  ensemble: model.predict("ensemble", trip, target, 10),
 }));
 process.stdout.write(JSON.stringify(out));

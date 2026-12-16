@@ -13,3 +13,7 @@ data/lake/
 spark-warehouse/
 metastore_db/
 derby.log
+# large per-instance artefacts of the three-model run (rebuilt by src/experiments_three.py)
+outputs/results/*/three/test_ranks.pkl
+outputs/results/*/three/test_top20.npz
+outputs/results/*/three/lstm_test.pkl

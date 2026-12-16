@@ -5,15 +5,15 @@
 <meta name="theme-color" content="#FDFAF5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Next Stop: results, method and real trips</title>
-<meta name="description" content="Next-location prediction on 600k real Foursquare check-ins from New York, Tokyo and Bangalore: Markov, Bayesian, LSTM and a stacked gradient-boosted re-ranker, with a live in-browser demo.">
+<meta name="description" content="Next-location prediction on 600k real Foursquare check-ins from New York, Tokyo and Bangalore: three models with Markov transitions built in (Bayesian, LSTM, ensemble), compared with accuracy, precision, recall and ROC curves, with a live in-browser demo.">
 <meta property="og:title" content="Next Stop: predicting where people check in next">
-<meta property="og:description" content="Twelve next-location models on 600k real Foursquare check-ins, running live in your browser.">
+<meta property="og:description" content="Three next-location models with Markov built in, on 600k real Foursquare check-ins, running live in your browser.">
 <meta property="og:image" content="https://aarnavbms.github.io/next-location-prediction/assets/screenshot.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=blr2">
+<link rel="stylesheet" href="assets/style.css?v=m3">
 </head>
 <body>
 <header class="top">
@@ -30,9 +30,10 @@
 <main>
 <section class="hero">
   <div class="hero-label">The project behind the map</div>
-  <h1>Twelve models,<br>one question: <em>where next?</em></h1>
-  <p class="lead">Every model here was trained on <strong id="n-checkins">600,812</strong> real Foursquare check-ins from New York, Tokyo and Bangalore,
-    then tested on a later stretch of time it had never seen. <a href="index.html">Open the map</a> to try them yourself.</p>
+  <h1>Three models,<br>one question: <em>where next?</em></h1>
+  <p class="lead">A Bayesian model, an LSTM and an ensemble of both, each with Markov transitions built in. They were trained on
+    <strong id="n-checkins">600,812</strong> real Foursquare check-ins from New York, Tokyo and Bangalore, then tested on a later stretch
+    of time they had never seen. <a href="index.html">Open the map</a> to try them yourself.</p>
 </section>
 <div class="gold-rule" aria-hidden="true"><i></i><span>✦</span><i></i></div>
 
@@ -45,21 +46,35 @@
   </div>
   <p id="results-lead" class="lead"></p>
   <figure class="chart-fig">
+    <div class="fig-head"><h3>Accuracy, precision and recall</h3>
+      <div class="seg small" role="radiogroup" aria-label="Top K" id="k-seg"></div></div>
     <div id="chart-models" class="chart"></div>
     <figcaption id="cap-models"></figcaption>
   </figure>
   <div class="table-wrap"><table id="tbl-models"></table></div>
 
-  <div class="insights">
+  <div class="fig-head sub-h"><h2 id="roc-title">ROC curves</h2>
+    <div id="scale-seg" class="seg small" role="radiogroup" aria-label="False positive rate axis"></div></div>
+  <p id="roc-lead" class="lead"></p>
+  <div class="roc-grid">
+    <figure class="chart-fig">
+      <h3 id="roc-city-h">This city: the three models</h3>
+      <div id="chart-roc" class="chart"></div>
+      <figcaption id="cap-roc"></figcaption>
+    </figure>
+    <figure class="chart-fig">
+      <h3>All three cities: the ensemble</h3>
+      <div id="chart-roc-cities" class="chart"></div>
+      <figcaption id="cap-roc-cities"></figcaption>
+    </figure>
+  </div>
+  <div class="table-wrap"><table id="tbl-auc"></table></div>
+
+  <div class="insights two">
     <article>
       <h3>Revisits are easy, discoveries are hard</h3>
       <p id="txt-seg"></p>
       <div id="chart-seg" class="chart"></div>
-    </article>
-    <article>
-      <h3>What the re-ranker relies on</h3>
-      <p id="txt-abl"></p>
-      <div id="chart-abl" class="chart"></div>
     </article>
     <article>
       <h3>Accuracy through the day</h3>
@@ -71,30 +86,28 @@
 
 <section id="method" class="section" aria-labelledby="method-title">
   <h2 id="method-title">How it works</h2>
-  <p class="lead">One pipeline per city, from raw check-ins to a ranked list of venues. Every step runs in pandas here and
-    in PySpark for the 33-million-check-in global dataset.</p>
+  <p class="lead">One pipeline per city, from raw check-ins to a ranked list of venues. The data steps run in pandas and,
+    step for step, on Apache Spark.</p>
   <ol class="line" aria-label="Pipeline">
-    <li><h3>Raw data</h3><p>Foursquare TSMC2014: user, venue, category, coordinates, time. 801k rows.</p></li>
+    <li><h3>Raw data</h3><p>Foursquare check-ins: user, venue, category, coordinates, time. 820k rows in three cities.</p></li>
     <li><h3>Clean</h3><p>Merge repeat check-ins within 10 minutes. Drop venues and users with fewer than 10 visits.</p></li>
     <li><h3>Trajectories</h3><p>Cut each user's history at gaps over 24 hours. Every consecutive pair becomes one prediction.</p></li>
     <li><h3>Split by time</h3><p>Train, then validation, then the last 20% of time as test. No future data leaks backwards.</p></li>
-    <li><h3>Generate candidates</h3><p>Markov chains, a hierarchical Bayesian model and an LSTM each rank every venue.</p></li>
-    <li><h3>Re-rank</h3><p>Gradient-boosted trees score the top 60 candidates using 39 features.</p></li>
-    <li><h3>Evaluate</h3><p>Accuracy@K, MRR and NDCG over all venues in the city, on 82k test predictions.</p></li>
+    <li><h3>Markov counts</h3><p>Count how often people go from place A to place B. Every model below is built on these transitions.</p></li>
+    <li><h3>Three models</h3><p>Bayesian, LSTM and their ensemble each rank every venue in the city.</p></li>
+    <li><h3>Evaluate</h3><p>Accuracy, precision and recall in the top 5, 10 and 20, and ROC curves, on 82k test predictions.</p></li>
   </ol>
 
-  <div class="models">
-    <article class="m-markov"><h3>Markov chains</h3>
-      <p>Count how often people go from place A to place B. First and second order, with back-off to popularity.</p></article>
-    <article class="m-bayes"><h3>Hierarchical Bayesian</h3>
-      <p>Three nested Dirichlet priors: time-of-day popularity, then crowd transitions, then the user's own
-        habits with time decay. Sparse users fall back to the crowd smoothly. Priors tuned by empirical Bayes.</p></article>
-    <article class="m-neural"><h3>LSTM with a copy gate</h3>
-      <p>Written from scratch in NumPy with hand-derived backpropagation. A learned gate decides when to
-        copy from the user's history (most trips are revisits) and when to explore.</p></article>
-    <article class="m-hybrid"><h3>Stacked re-ranker</h3>
-      <p>Two-stage recommender: the models above propose candidates and a gradient-boosted tree ranks them
-        with user, venue, distance and time features. Trained on the validation period only.</p></article>
+  <div class="models three">
+    <article class="m-bayes"><h3>Bayesian (hierarchical Markov)</h3>
+      <p>A Markov chain with three nested Dirichlet priors: time-of-day popularity, then crowd transitions, then the user's
+        own habits with time decay. Sparse users fall back to the crowd smoothly. Priors tuned by empirical Bayes.</p></article>
+    <article class="m-neural"><h3>LSTM + Markov</h3>
+      <p>Written from scratch in NumPy. It reads the trip in order; a learned gate mixes in the user's history and the
+        crowd's Markov transitions from the current place, deciding when to trust each.</p></article>
+    <article class="m-hybrid"><h3>Ensemble</h3>
+      <p>Blends the LSTM, the Bayesian model and the Markov chain itself by multiplying their probabilities with
+        weights tuned on the validation period. The most accurate of the three.</p></article>
   </div>
 </section>
 
@@ -103,7 +116,7 @@
     <h2 id="replay-title">Real trips from the test period</h2>
     <label class="replay-pick">Trip <select id="replay-sel"></select></label>
   </div>
-  <p class="lead">Anonymised trips the models never saw. Each step shows the stacked re-ranker's top 5 and the rank
+  <p class="lead">Anonymised trips the models never saw. Each step shows the ensemble's top 5 and the rank
     each model gave the place the person actually went to.</p>
   <div class="replay">
     <svg id="replay-map" viewBox="0 0 360 360" role="img" aria-label="Map of the selected trip"></svg>
@@ -118,6 +131,6 @@
   <p>Built as a Big Data Analytics project. Source code and full report on <a id="code-link-2" href="https://github.com/aarnavbms/next-location-prediction">GitHub</a>.</p>
 </footer>
 
-<script type="module" src="assets/project.js?v=blr2"></script>
+<script type="module" src="assets/project.js?v=m3"></script>
 </body>
 </html>

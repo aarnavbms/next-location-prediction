@@ -1,0 +1,23 @@
+{
+  "bhm_alpha": 3,
+  "bhm_beta": 5,
+  "bhm_gamma": 10,
+  "bhm_tau": 180,
+  "bhm_w": 0.3,
+  "markov_lam": 0.9,
+  "lstm_best_epoch": 10,
+  "lstm_val_seconds": 2168.5,
+  "ensemble_w": {
+    "lstm": 0.8,
+    "bayes": 0.2,
+    "markov": 0.0
+  },
+  "ensemble_val_mrr": 0.4166,
+  "val_mrr": {
+    "Bayesian (hierarchical Markov)": 0.3601,
+    "LSTM + Markov": 0.4112,
+    "Ensemble (LSTM + Bayesian + Markov)": 0.4166
+  },
+  "lstm_test_seconds": 1838.6,
+  "runtime_min": 32.4
+}

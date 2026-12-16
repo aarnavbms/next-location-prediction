@@ -1,6 +1,6 @@
 // Next Stop: map app. Canvas web-mercator map, category-coloured places, trip route and predicted-stop pins.
-import { CityModel } from "./models.js?v=blr2";
-import { placeMedia } from "./photos.js?v=blr2";
+import { CityModel } from "./models.js?v=m3";
+import { placeMedia } from "./photos.js?v=m3";
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -52,10 +52,9 @@ const iconSvg = (g, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-h
 const FILTER_CHIPS = ["food", "cafe", "bar", "transit", "shop", "park", "sights", "fun"];
 
 const MODEL_NOTE = {
-  ensemble: "LSTM and Bayesian combined. The most accurate model that runs in your browser.",
-  lstm: "A neural network that reads your trip in order and learns when people return to a place versus explore.",
-  bayes: "Where the crowd goes next from your last stop, adjusted for time of day and the places in your trip.",
-  markov: "Only counts where people went next from your last stop. The simplest baseline.",
+  ensemble: "LSTM, Bayesian and Markov transitions combined, with weights tuned on held-out data. The most accurate model.",
+  lstm: "A neural network that reads your trip in order. The crowd's Markov transitions from your last stop are one of its inputs.",
+  bayes: "A hierarchical Markov chain: where the crowd goes next from your last stop, adjusted for time of day and your own trip.",
 };
 const REF_DAY = { 0: Date.UTC(2012, 10, 14), 1: Date.UTC(2012, 10, 17) };   // a Wednesday and a Saturday in the data period
 const START = { NYC: "Times Square", TKY: "Shinjuku Station", BLR: "MG Road" };

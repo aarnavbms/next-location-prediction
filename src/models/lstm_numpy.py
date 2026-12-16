@@ -13,6 +13,10 @@ current venue), log(1 + visits in the same 3-hour slot), recency exp(-days since
 strictly before the target. The gate c(o_t) depends on the context, so the network learns when a user returns
 to known places and when they explore. ~80% of real next check-ins are revisits.
 
+With markov=True a fifth copy feature is added: log(1 + crowd transitions prev -> v), the first-order Markov
+chain counted on the fit period. The context gate then decides, per prediction, how much to trust the crowd's
+Markov transitions from the current place next to the user's own history.
+
 The user embedding has an extra "unknown user" row; 15% of training rows use it, so the same network
 serves brand-new users (and the anonymous visitor of the web demo). Only targets inside a trajectory
 (gap <= 24 h) contribute to the loss.
@@ -35,12 +39,16 @@ class LSTMNextLoc(Model):
 
     def __init__(self, dv=64, dh=8, dc=16, H=128, dt=16, dw=4, dg=8, du=32, L=32, epochs=10, batch=64,
                  lr=3e-3, dropout=0.2, p_unknown=0.15, clip=5.0, wd=0.0, copy=True, copy_tau=30.0, seed=0,
-                 verbose=True):
+                 verbose=True, markov=False):
         self.cfg = dict(dv=dv, dh=dh, dc=dc, H=H, dt=dt, dw=dw, dg=dg, du=du)
         self.L, self.epochs, self.batch, self.lr = L, epochs, batch, lr
         self.dropout, self.p_unknown, self.clip, self.seed, self.verbose = dropout, p_unknown, clip, seed, verbose
         self.wd = wd                       # decoupled (AdamW) weight decay on embeddings and weight matrices
         self.copy, self.copy_tau = copy, copy_tau
+        self.markov = markov
+        self.NJ = 5 if markov else 4
+        if markov:
+            self.name = "LSTM + Markov"
         self.best_epoch = None
         self.history = []
         self.p = None
@@ -59,7 +67,7 @@ class LSTMNextLoc(Model):
              "Eg": r.normal(0, 0.1, (len(GAP_EDGES_H) + 1, c["dg"])).astype(f),
              "Eu": r.normal(0, 0.1, (U + 1, c["du"])).astype(f),
              "Wo": (r.normal(0, 1, (O, V)) / np.sqrt(O)).astype(f), "bo": np.zeros(V, f),
-             "cp": np.array([1.0, 1.0, 0.5, 0.5], f), "Wg": np.zeros((O, 4), f)}
+             "cp": np.array([1.0, 1.0, 0.5, 0.5, 0.5][:self.NJ], f), "Wg": np.zeros((O, self.NJ), f)}
         p["b"][H:2 * H] = 1.0
         self.p = p
         self._reset_opt()
@@ -162,7 +170,8 @@ class LSTMNextLoc(Model):
                       cont=np.r_[False, d.ck_cont[:-1]])   # cont[k]: check-in k continues the trajectory of k-1
 
     def copy_feats(self, ks):
-        """(n x 4 x V) history features over the user's check-ins strictly before each flat index k."""
+        """(n x NJ x V) history features over the user's check-ins strictly before each flat index k
+        (+ the crowd Markov transitions from the previous venue when markov=True)."""
         d, V = self.d, self.d.V
         ks = np.asarray(ks)
         a = d.u_start[d.ck_u[ks]]
@@ -178,7 +187,20 @@ class LSTMNextLoc(Model):
         last = np.full(len(ks) * V, -1e18)
         np.maximum.at(last, rows * V + d.ck_v[pos], d.ck_t[pos].astype(np.float64))
         rec = np.exp(-(d.ck_t[ks][:, None] - last.reshape(len(ks), V)) / (7 * DAY))
-        return np.stack([np.log1p(vis), np.log1p(tr), np.log1p(hv), rec], 1).astype(np.float32)
+        feats = [np.log1p(vis), np.log1p(tr), np.log1p(hv), rec]
+        if self.markov:
+            # other people's Markov transitions from the previous venue: crowd counts of the fit period minus the
+            # user's own fit-period transitions. Without the subtraction the "crowd" feature would carry the user's
+            # own later trips (and the training target itself) during training, which is not available at test time;
+            # the user's own past transitions already enter through the second feature.
+            M = self.T[d.ck_v[ks - 1]].toarray()
+            key = d.ck_u[ks].astype(np.int64) * d.V + d.ck_v[ks - 1]
+            pos = np.clip(np.searchsorted(self.UT_keys, key), 0, max(len(self.UT_keys) - 1, 0))
+            hit = self.UT_keys[pos] == key if len(self.UT_keys) else np.zeros(len(ks), bool)
+            if hit.any():
+                M[hit] -= self.UT[pos[hit]].toarray()
+            feats.append(np.log1p(np.maximum(M, 0)))
+        return np.stack(feats, 1).astype(np.float32)
 
     def _chunks(self, d, fit_splits):
         L = self.L
@@ -219,6 +241,16 @@ class LSTMNextLoc(Model):
         d = split.data
         V, C, U = d.V, d.C, d.U
         self._arrays(d)
+        if self.markov:
+            from .stats import get_stats
+            self.T = get_stats(split)["T"].tocsr()       # crowd transitions of the FIT period only
+            import scipy.sparse as sp
+            fi = split.fit_inst
+            key = fi["u"].to_numpy().astype(np.int64) * V + fi["prev_v"].to_numpy()
+            self.UT_keys, inv = np.unique(key, return_inverse=True)
+            self.UT = sp.csr_matrix((np.ones(len(fi), np.float32), (inv, fi["target_v"].to_numpy())),
+                                    shape=(len(self.UT_keys), V))
+            self.UT.sum_duplicates()
         if not warm or self.p is None:
             self._init(V, C, U)
         else:
@@ -249,8 +281,8 @@ class LSTMNextLoc(Model):
                 logits = O2k @ self.p["Wo"] + self.p["bo"]
                 if self.copy:
                     ks = (st[sel][:, None] + 1 + np.arange(T)[None, :]).ravel()[keep]
-                    F = self.copy_feats(ks)                                         # n x 4 x V
-                    cg_ = self.p["cp"][None, :] + O2k @ self.p["Wg"]               # n x 4 context gate
+                    F = self.copy_feats(ks)                                         # n x NJ x V
+                    cg_ = self.p["cp"][None, :] + O2k @ self.p["Wg"]               # n x NJ context gate
                     logits += np.einsum("nj,njv->nv", cg_, F)
                 logits -= logits.max(1, keepdims=True)
                 P = np.exp(logits); P /= P.sum(1, keepdims=True)

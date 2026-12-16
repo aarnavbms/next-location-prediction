@@ -12,7 +12,33 @@ re-ranker that stacks them. The trained models are exported to the website and r
 
 ![Model comparison](outputs/figures/results_models.png)
 
-## Results (held-out test period)
+<!-- three-models:start -->
+## Results: three models with Markov built in (held-out test period)
+
+Markov transitions (how often people move from place A to place B) are not a separate model: they are a level of the hierarchical Bayesian model, an input of the LSTM (other people's transitions from the current place, with each user's own transitions removed so training can't see the answer) and a member of the ensemble. Each model ranks every venue in the city and is scored on the K venues it ranks highest.
+
+* **Accuracy@K**: share of test check-ins whose real next venue is in the top K.
+* **Recall@K / Precision@K**: per venue, then averaged over venues (macro), like a classification report.
+* **AUC**: area under the ROC curve of the rule "predict the top K", K = 1 … V; the chance the real venue is scored above a random wrong one.
+
+| City | Model | Acc@5 | Prec@5 | Rec@5 | Acc@10 | Prec@10 | Rec@10 | Acc@20 | Prec@20 | Rec@20 | AUC |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| New York | M1 Bayesian (hierarchical Markov) | 0.588 | 0.086 | 0.412 | 0.703 | 0.066 | 0.525 | 0.785 | 0.049 | 0.614 | 0.9348 |
+|  | M2 LSTM + Markov | 0.598 | 0.115 | 0.409 | 0.696 | 0.089 | 0.494 | 0.752 | 0.076 | 0.546 | 0.9365 |
+|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.607 | 0.097 | 0.423 | 0.715 | 0.071 | 0.531 | 0.788 | 0.053 | 0.614 | 0.9405 |
+| Tokyo | M1 Bayesian (hierarchical Markov) | 0.516 | 0.074 | 0.369 | 0.628 | 0.051 | 0.482 | 0.720 | 0.035 | 0.584 | 0.9670 |
+|  | M2 LSTM + Markov | 0.548 | 0.101 | 0.358 | 0.636 | 0.066 | 0.439 | 0.703 | 0.044 | 0.503 | 0.9650 |
+|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.555 | 0.103 | 0.367 | 0.649 | 0.067 | 0.457 | 0.724 | 0.045 | 0.534 | 0.9726 |
+| Bangalore | M1 Bayesian (hierarchical Markov) | 0.673 | 0.128 | 0.515 | 0.783 | 0.095 | 0.635 | 0.839 | 0.063 | 0.705 | 0.9231 |
+|  | M2 LSTM + Markov | 0.708 | 0.127 | 0.543 | 0.774 | 0.087 | 0.609 | 0.823 | 0.072 | 0.677 | 0.9083 |
+|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.706 | 0.134 | 0.537 | 0.795 | 0.093 | 0.645 | 0.843 | 0.060 | 0.708 | 0.9245 |
+
+![ROC curves](outputs/figures/three_roc_by_city.png)
+
+Code: `src/experiments_three.py` (training and metrics), `src/figures_three.py` (figures). The twelve-model comparison below is the earlier experiment, kept for reference.
+<!-- three-models:end -->
+
+## Earlier experiment: twelve models (held-out test period)
 
 | Model | NYC Acc@1 | NYC Acc@10 | NYC MRR | Tokyo Acc@1 | Tokyo Acc@10 | Tokyo MRR |
 |---|---|---|---|---|---|---|

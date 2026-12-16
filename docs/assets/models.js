@@ -103,11 +103,18 @@ export class CityModel {
     return P;
   }
 
-  // ---------------------------------------------------------------- Markov-1 (global)
+  // ---------------------------------------------------------------- Markov-1 (your trip + crowd)
+  // Not offered as a model of its own: it is one member of the ensemble.
   markov(trip, target, maskPrivate = true) {
     const [row, tot] = this.transitionRow(trip[trip.length - 1].v);
+    const lam = this.meta.markov_lam ?? 0;
+    const { tr } = this.tripCounts(trip, target, null);
+    let un = 0; for (let v = 0; v < this.V; v++) un += tr[v];
     const P = new Float32Array(this.V);
-    for (let v = 0; v < this.V; v++) P[v] = (tot > 0 ? row[v] / tot : this.pop[v]) + 1e-3 * this.pop[v];
+    for (let v = 0; v < this.V; v++) {
+      const G = tot > 0 ? row[v] / tot : this.pop[v];
+      P[v] = (un > 0 ? lam * tr[v] / un + (1 - lam) * G : G) + 1e-3 * this.pop[v];
+    }
     return this.finish(P, maskPrivate);
   }
 
@@ -144,7 +151,7 @@ export class CityModel {
     return d;
   }
 
-  // ---------------------------------------------------------------- LSTM with gated copy head
+  // ---------------------------------------------------------------- LSTM + Markov (gated copy head)
   lstm(trip, target, maskPrivate = true) {
     const c = this.cfg, Lw = this.L, V = this.V;
     const dv = c.dv, dh = c.dh, dc = c.dc, H = c.H, D = dv + dh + dc;
@@ -191,13 +198,16 @@ export class CityModel {
       for (let v = 0; v < V; v++) acc[v] += x * Lw.Wo[off + v];
     }
     for (let v = 0; v < V; v++) logits[v] += acc[v] * Lw.Wo_s[v];
-    // gated copy head over the trip
+    // gated copy head over the trip; the fifth feature is the crowd Markov chain from the current place
+    const NJ = Lw.cp.length;
     const gate = Float32Array.from(Lw.cp);
-    for (let o = 0; o < O.length; o++) for (let j = 0; j < 4; j++) gate[j] += O[o] * Lw.Wg[o * 4 + j];
+    for (let o = 0; o < O.length; o++) for (let j = 0; j < NJ; j++) gate[j] += O[o] * Lw.Wg[o * NJ + j];
     const { vis, tr, hv, last: lastT } = this.tripCounts(trip, target, c.copy_tau);
+    const crowd = NJ > 4 ? this.transitionRow(last.v)[0] : null;
     for (let v = 0; v < V; v++) {
       const rec = lastT[v] < 0 ? 0 : Math.exp(-(target.t - lastT[v]) / (7 * DAY));
       logits[v] += gate[0] * Math.log1p(vis[v]) + gate[1] * Math.log1p(tr[v]) + gate[2] * Math.log1p(hv[v]) + gate[3] * rec;
+      if (crowd) logits[v] += gate[4] * Math.log1p(crowd[v]);
     }
     let mx = -Infinity; for (let v = 0; v < V; v++) mx = Math.max(mx, logits[v]);
     const P = new Float32Array(V);
@@ -205,12 +215,17 @@ export class CityModel {
     return this.finish(P, maskPrivate);
   }
 
+  // ---------------------------------------------------------------- Ensemble: LSTM + Bayesian + Markov
   ensemble(trip, target, maskPrivate = true) {
-    const w = this.meta.ensemble_w;
+    const w = this.meta.ensemble_w;            // {lstm, bayes, markov}, weights tuned on validation
     const A = this.lstm(trip, target, false), B = this.bayes(trip, target, false);
+    const M = w.markov > 0 ? this.markov(trip, target, false) : null;
     const P = new Float32Array(this.V);
     let mx = -Infinity;
-    for (let v = 0; v < this.V; v++) { P[v] = w * Math.log(A[v] + 1e-9) + (1 - w) * Math.log(B[v] + 1e-9); mx = Math.max(mx, P[v]); }
+    for (let v = 0; v < this.V; v++) {
+      P[v] = w.lstm * Math.log(A[v] + 1e-9) + w.bayes * Math.log(B[v] + 1e-9) + (M ? w.markov * Math.log(M[v] + 1e-9) : 0);
+      mx = Math.max(mx, P[v]);
+    }
     for (let v = 0; v < this.V; v++) P[v] = Math.exp(P[v] - mx);
     return this.finish(P, maskPrivate);
   }

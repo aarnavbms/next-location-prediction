@@ -136,6 +136,28 @@ class GBDTRanker(Model):
         return self.scores_to_dist(X, cand, base)
 
 
+class MarkovEnsemble(Model):
+    """Three-way log-linear ensemble: p ∝ p_lstm^a · p_bayes^b · p_markov^c with a + b + c = 1, tuned on validation.
+    Every member carries Markov transitions: the Bayesian model is a hierarchical Markov chain, the LSTM has a
+    Markov copy feature, and the third member is the first-order Markov chain itself (user + crowd)."""
+    name = "Ensemble (LSTM + Bayesian + Markov)"
+
+    def __init__(self, lstm, bhm, markov, w=(0.4, 0.4, 0.2)):
+        self.lstm, self.bhm, self.markov, self.w = lstm, bhm, markov, w
+
+    def logs(self, split, idx):
+        return [np.log(m.predict(split, idx) + 1e-9) for m in (self.lstm, self.bhm, self.markov)]
+
+    @staticmethod
+    def combine(logs, w):
+        L = w[0] * logs[0] + w[1] * logs[1] + w[2] * logs[2]
+        L -= L.max(1, keepdims=True)
+        return normalize_rows(np.exp(L))
+
+    def predict(self, split, idx, w=None):
+        return self.combine(self.logs(split, idx), self.w if w is None else w)
+
+
 class LogLinearEnsemble(Model):
     """p ∝ p_lstm^w · p_bhm^(1-w); w tuned on validation."""
     name = "Ensemble (LSTM × Bayesian)"

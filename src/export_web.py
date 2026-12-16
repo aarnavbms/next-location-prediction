@@ -6,8 +6,11 @@ Per city -> docs/data/<city>/
   venues.json   name, category, coordinates, popularity (private homes: no coordinates, never shown)
   crowd.bin     crowd transition counts (CSR) + time-of-day popularity -> Markov & Bayesian models in JS
   lstm.bin      LSTM weights, int8-quantised per column/row with float32 scales
-  replay.json   anonymised test trajectories with the stacked model's predictions (hour + weekday only)
-Global -> docs/data/results.json (all metrics, ablations, segments, curves, dataset stats)
+  replay.json   anonymised test trajectories with the ensemble's predictions (hour + weekday only)
+Global -> docs/data/results.json (accuracy / precision / recall at K, ROC curves, segments, dataset stats)
+
+The site shows three models, each with Markov transitions built in (see src/experiments_three.py):
+Bayesian (hierarchical Markov), LSTM + Markov and the Ensemble (LSTM + Bayesian + Markov).
 
 Privacy: venues in private categories (homes, residential buildings) keep no coordinates in the export and
 are masked out of every prediction shown on the site; replay trips contain no user ids or dates.
@@ -23,8 +26,10 @@ from metrics import metrics_from_ranks
 from models.common import Data, Split
 from models.stats import get_stats
 
-BEST = "GBDT re-ranker (stacked)"
-LIVE = ["Markov-1 (global)", "Bayesian hierarchical Markov", "LSTM", "Ensemble (LSTM × Bayesian)"]
+BAYES, LSTM, ENS = "Bayesian (hierarchical Markov)", "LSTM + Markov", "Ensemble (LSTM + Bayesian + Markov)"
+MODELS = [BAYES, LSTM, ENS]
+BEST = ENS
+KS = (5, 10, 20)
 
 
 class Bin:
@@ -62,6 +67,7 @@ def export_city(city):
     st = Split(d, ["train", "val"], "test")
     s = get_stats(st)
     hp = json.load(open(RES_DIR / city / "hyperparameters.json"))["hyperparameters"]
+    hp3 = json.load(open(RES_DIR / city / "three" / "hyperparameters.json"))
     v = d.venues
     private = v["private"].astype(bool).to_numpy()
 
@@ -87,7 +93,7 @@ def export_city(city):
     crowd_layout = b.write(out / "crowd.bin")
 
     # ---- LSTM --------------------------------------------------------------------------------
-    lst = pickle.load(open(RES_DIR / city / "lstm_test.pkl", "rb"))
+    lst = pickle.load(open(RES_DIR / city / "three" / "lstm_test.pkl", "rb"))
     p, cfg = lst["p"], lst["cfg"]
     b = Bin()
     q, sc = quantize(p["Ev"], 1); b.add("Ev", q, np.int8, scale="Ev_s"); b.add("Ev_s", sc, np.float32)
@@ -107,16 +113,16 @@ def export_city(city):
                 float(pub["lat"].quantile(0.98)), float(pub["lon"].quantile(0.98))],
         landmarks=[dict(v=int(r.v), name=r.venueName) for r in lm.itertuples()],
         bhm=dict(alpha=hp["bhm_alpha"], beta=hp["bhm_beta"], gamma=hp["bhm_gamma"], w=hp["bhm_w"], tau=hp["bhm_tau"]),
-        ensemble_w=hp["ensemble_w_lstm"], lstm=dict(cfg, copy_tau=lst["copy_tau"], L=32,
-                                                    gap_edges_h=[0.25, 0.5, 1, 2, 4, 8]),
+        ensemble_w=hp3["ensemble_w"], markov_lam=hp["markov_lam"],
+        lstm=dict(cfg, copy_tau=lst["copy_tau"], L=32, markov=True, gap_edges_h=[0.25, 0.5, 1, 2, 4, 8]),
         crowd_layout=crowd_layout, lstm_layout=lstm_layout,
         n_checkins=int(len(d.checkins)), n_users=int(d.U),
     )
     json.dump(meta, open(out / "meta.json", "w"), separators=(",", ":"))
 
     # ---- replay: anonymised public test trajectories ---------------------------------------------
-    R = pd.read_pickle(RES_DIR / city / "test_ranks.pkl")
-    tops = np.load(RES_DIR / city / "test_top10.npz")
+    R = pd.read_pickle(RES_DIR / city / "three" / "test_ranks.pkl")
+    tops = np.load(RES_DIR / city / "three" / "test_top20.npz")
     top_best = tops[BEST]
     R["i"] = np.arange(len(R))
     R["sess"] = d.inst.loc[d.inst.split == "test", "session"].to_numpy()
@@ -132,12 +138,11 @@ def export_city(city):
         for r in g.itertuples():
             top = [int(x) for x in top_best[r.i][:5] if x not in priv_v][:5]
             rank = {key: float(R.at[r.Index, f"rank::{name}"]) for key, name in
-                    [("gbdt", BEST), ("bayes", "Bayesian hierarchical Markov"), ("lstm", "LSTM"),
-                     ("markov", "Markov-1 (global)")]}
+                    [("ens", ENS), ("lstm", LSTM), ("bayes", BAYES)]}
             steps.append(dict(frm=int(r.prev_v), to=int(r.target_v), hour=int(r.hour), top=top, rank=rank))
         trips.append(dict(id=j + 1, day=days[int(g["dow"].iloc[0])], steps=steps))
-    # show the clearest examples first (most steps the re-ranker got into its top 5), misses included
-    trips.sort(key=lambda t: -np.mean([s["rank"]["gbdt"] <= 5 for s in t["steps"]]))
+    # show the clearest examples first (most steps the ensemble got into its top 5), misses included
+    trips.sort(key=lambda t: -np.mean([s["rank"]["ens"] <= 5 for s in t["steps"]]))
     for j, t in enumerate(trips):
         t["id"] = j + 1
     json.dump(trips, open(out / "replay.json", "w"), separators=(",", ":"))
@@ -146,36 +151,30 @@ def export_city(city):
 
 
 def results_json():
-    # cities whose raw results aren't on this machine keep their previously exported entry
-    old = WEB_DATA / "results.json"
-    res = json.load(open(old)) if old.exists() else {"cities": {}}
+    res = {"cities": {}}
     for city in CITIES:
-        rd = RES_DIR / city
+        rd = RES_DIR / city / "three"
         if not (rd / "test_ranks.pkl").exists():
             continue
         log = json.load(open(DATA_PROC / city / "preprocess_log.json"))
-        hp = json.load(open(rd / "hyperparameters.json"))["hyperparameters"]
-        tv = pd.read_csv(rd / "test_metrics_venue.csv")
-        tc = pd.read_csv(rd / "test_metrics_category.csv")
+        hp3 = json.load(open(rd / "hyperparameters.json"))
+        tv = pd.read_csv(rd / "metrics.csv")
+        roc = json.load(open(rd / "roc.json"))
         R = pd.read_pickle(rd / "test_ranks.pkl")
-        models = tv["model"].tolist()
+        acc10 = lambda mask, m: float((R.loc[mask, f"rank::{m}"] <= 10).mean())
         seg = {}
         for sname, mask in {"Revisit (known place)": R["revisit"].to_numpy(),
                             "Explore (new place)": ~R["revisit"].to_numpy(),
                             "New users": R["cold_user"].to_numpy()}.items():
-            seg[sname] = {"n": int(mask.sum()),
-                          **{m: metrics_from_ranks(R.loc[mask, f"rank::{m}"])["Acc@1"] for m in models}}
-        hour = {m: (R[f"rank::{m}"] <= 1).groupby(R["hour"] // 2 * 2).mean().round(4).to_dict()
-                for m in [BEST, "LSTM", "Bayesian hierarchical Markov", "Markov-1 (global)"]}
+            seg[sname] = {"n": int(mask.sum()), **{m: acc10(mask, m) for m in MODELS}}
+        hour = {m: (R[f"rank::{m}"] <= 10).groupby(R["hour"] // 2 * 2).mean().round(4).to_dict() for m in MODELS}
+        # ROC points thinned for the browser (the k grid is already log-spaced)
+        curves = {m: dict(auc=round(c["auc"], 4), fpr=c["fpr"][::2] + c["fpr"][-1:], tpr=c["tpr"][::2] + c["tpr"][-1:])
+                  for m, c in roc["models"].items()}
         res["cities"][city] = dict(
-            name=CITY_NAME[city], dataset=log, hyperparameters=hp,
-            venue=tv.round(4).to_dict("records"), category=tc.round(4).to_dict("records"),
-            ablation=pd.read_csv(rd / "ranker_ablation.csv").round(4).to_dict("records"),
-            importance=pd.read_csv(rd / "ranker_feature_importance.csv").head(12).round(5).to_dict("records"),
-            lstm_curve=pd.read_csv(rd / "lstm_history_val.csv").round(4).to_dict("records"),
-            segments=seg, by_hour=hour,
+            name=CITY_NAME[city], dataset=log, ensemble_w=hp3["ensemble_w"], lstm_best_epoch=hp3["lstm_best_epoch"],
+            metrics=tv.round(4).to_dict("records"), roc=curves, segments=seg, by_hour=hour,
             by_hour_n={int(k): int(v) for k, v in (R["hour"] // 2 * 2).value_counts().sort_index().items()})
-    res["cities"] = {c: res["cities"][c] for c in CITIES if c in res["cities"]}   # keep NYC, TKY, BLR order
     json.dump(res, open(WEB_DATA / "results.json", "w"), indent=1, default=float)
     # the map builds its city switch from this list
     cities = [dict(code=c, name=CITY_NAME[c]) for c in CITIES if (WEB_DATA / c / "meta.json").exists()]
@@ -185,6 +184,6 @@ def results_json():
 
 if __name__ == "__main__":
     for c in CITIES:
-        if (RES_DIR / c / "lstm_test.pkl").exists():
+        if (RES_DIR / c / "three" / "lstm_test.pkl").exists():
             export_city(c)
     results_json()
