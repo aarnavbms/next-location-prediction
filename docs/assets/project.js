@@ -12,7 +12,7 @@ const state = { models: {} };
 // Three models, each with Markov transitions built in. Metrics are at K = 5, 10, 20 (no top-1 numbers).
 const BAYES = "Bayesian (hierarchical Markov)", LSTM = "LSTM + Markov", ENS = "Ensemble (LSTM + Bayesian + Markov)";
 const MODELS = [BAYES, LSTM, ENS];
-const SHORT = { [BAYES]: "Bayesian", [LSTM]: "LSTM + Markov", [ENS]: "Ensemble" };
+const SHORT = { [BAYES]: "Bayesian Markov", [LSTM]: "LSTM + Markov", [ENS]: "Ensemble + Markov" };
 const FAMILY = m => m === ENS ? "--l-hybrid" : m === LSTM ? "--l-neural" : "--l-bayes";
 const CITY_COL = { NYC: "--copper", TKY: "--l-markov", BLR: "--gold" };
 const KS = [5, 10, 20];
@@ -165,7 +165,7 @@ async function renderReplay(city, idx = 0) {
   let g = `<polyline points="${stops.map(v => P(v).join(",")).join(" ")}" fill="none" stroke="${col("--trip")}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   stops.forEach((v, i) => { const [x, y] = P(v); g += `<circle cx="${x}" cy="${y}" r="7" fill="#FDFAF5" stroke="${col("--trip")}" stroke-width="2"><title>${esc(V.name[v])}</title></circle><text x="${x + 11}" y="${y + 4}">${i + 1}</text>`; });
   $("#replay-map").innerHTML = g;
-  const RK = { ens: ["Ensemble", "--l-hybrid"], lstm: ["LSTM + Markov", "--l-neural"], bayes: ["Bayesian", "--l-bayes"] };
+  const RK = { ens: ["Ensemble + Markov", "--l-hybrid"], lstm: ["LSTM + Markov", "--l-neural"], bayes: ["Bayesian Markov", "--l-bayes"] };
   $("#replay-steps").innerHTML = t.steps.map((s, i) => {
     const top5 = s.rank.ens <= 5;
     return `<li><div class="hd"><span>${i + 1} → ${i + 2}: <b>${esc(V.name[s.frm])}</b> to <b>${esc(V.name[s.to])}</b> at ${fmtH(s.hour)}</span>

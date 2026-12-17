@@ -9,15 +9,36 @@
   "lstm_val_seconds": 1.8,
   "ensemble_w": {
     "lstm": 0.6,
-    "bayes": 0.4,
-    "markov": 0.0
+    "bayes": 0.35,
+    "markov": 0.05
   },
-  "ensemble_val_mrr": 0.6032,
+  "ensemble_val_mrr": 0.5994,
   "val_mrr": {
     "Bayesian (hierarchical Markov)": 0.5689,
     "LSTM + Markov": 0.5969,
     "Ensemble (LSTM + Bayesian + Markov)": 0.6032
   },
   "lstm_test_seconds": 0.3,
-  "runtime_min": 0.0
+  "runtime_min": 0.0,
+  "ensemble_w_unconstrained": {
+    "lstm": 0.55,
+    "bayes": 0.45,
+    "markov": 0.0,
+    "val_mrr": 0.6047
+  },
+  "ensemble_min_markov": 0.05,
+  "ensemble_unconstrained_test": {
+    "Accuracy@5": 0.7063,
+    "Precision@5": 0.1344,
+    "Recall@5": 0.5369,
+    "Accuracy@10": 0.7955,
+    "Precision@10": 0.0929,
+    "Recall@10": 0.6449,
+    "Accuracy@20": 0.8427,
+    "Precision@20": 0.0601,
+    "Recall@20": 0.7085,
+    "AUC": 0.9245,
+    "MRR": 0.5184,
+    "Acc@1 (reference)": 0.3741
+  }
 }

@@ -25,13 +25,13 @@ Markov transitions (how often people move from place A to place B) are not a sep
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | New York | M1 Bayesian (hierarchical Markov) | 0.588 | 0.086 | 0.412 | 0.703 | 0.066 | 0.525 | 0.785 | 0.049 | 0.614 | 0.9348 |
 |  | M2 LSTM + Markov | 0.598 | 0.115 | 0.409 | 0.696 | 0.089 | 0.494 | 0.752 | 0.076 | 0.546 | 0.9365 |
-|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.607 | 0.097 | 0.423 | 0.715 | 0.071 | 0.531 | 0.788 | 0.053 | 0.614 | 0.9405 |
+|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.605 | 0.093 | 0.421 | 0.711 | 0.067 | 0.527 | 0.785 | 0.050 | 0.608 | 0.9396 |
 | Tokyo | M1 Bayesian (hierarchical Markov) | 0.516 | 0.074 | 0.369 | 0.628 | 0.051 | 0.482 | 0.720 | 0.035 | 0.584 | 0.9670 |
 |  | M2 LSTM + Markov | 0.548 | 0.101 | 0.358 | 0.636 | 0.066 | 0.439 | 0.703 | 0.044 | 0.503 | 0.9650 |
-|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.555 | 0.103 | 0.367 | 0.649 | 0.067 | 0.457 | 0.724 | 0.045 | 0.534 | 0.9726 |
+|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.555 | 0.103 | 0.365 | 0.650 | 0.067 | 0.457 | 0.726 | 0.046 | 0.536 | 0.9732 |
 | Bangalore | M1 Bayesian (hierarchical Markov) | 0.673 | 0.128 | 0.515 | 0.783 | 0.095 | 0.635 | 0.839 | 0.063 | 0.705 | 0.9231 |
 |  | M2 LSTM + Markov | 0.708 | 0.127 | 0.543 | 0.774 | 0.087 | 0.609 | 0.823 | 0.072 | 0.677 | 0.9083 |
-|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.706 | 0.134 | 0.537 | 0.795 | 0.093 | 0.645 | 0.843 | 0.060 | 0.708 | 0.9245 |
+|  | **M3 Ensemble (LSTM + Bayesian + Markov)** | 0.689 | 0.124 | 0.514 | 0.780 | 0.087 | 0.615 | 0.837 | 0.061 | 0.700 | 0.9238 |
 
 ![ROC curves](outputs/figures/three_roc_by_city.png)
 

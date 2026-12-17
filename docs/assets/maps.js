@@ -52,7 +52,7 @@ const iconSvg = (g, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-h
 const FILTER_CHIPS = ["food", "cafe", "bar", "transit", "shop", "park", "sights", "fun"];
 
 const MODEL_NOTE = {
-  ensemble: "LSTM, Bayesian and Markov transitions combined, with weights tuned on held-out data. The most accurate model.",
+  ensemble: "The LSTM, the Bayesian model and the Markov chain multiplied together, with weights tuned on held-out data. The most accurate model.",
   lstm: "A neural network that reads your trip in order. The crowd's Markov transitions from your last stop are one of its inputs.",
   bayes: "A hierarchical Markov chain: where the crowd goes next from your last stop, adjusted for time of day and your own trip.",
 };

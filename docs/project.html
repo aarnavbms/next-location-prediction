@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=m3">
+<link rel="stylesheet" href="assets/style.css?v=m4">
 </head>
 <body>
 <header class="top">
@@ -107,7 +107,7 @@
         crowd's Markov transitions from the current place, deciding when to trust each.</p></article>
     <article class="m-hybrid"><h3>Ensemble</h3>
       <p>Blends the LSTM, the Bayesian model and the Markov chain itself by multiplying their probabilities with
-        weights tuned on the validation period. The most accurate of the three.</p></article>
+        weights tuned on the validation period, with the Markov weight kept at 0.05 or more. Most accurate in New York and Tokyo; in Bangalore, the smallest city, the three are within a point or two.</p></article>
   </div>
 </section>
 
@@ -131,6 +131,6 @@
   <p>Built as a Big Data Analytics project. Source code and full report on <a id="code-link-2" href="https://github.com/aarnavbms/next-location-prediction">GitHub</a>.</p>
 </footer>
 
-<script type="module" src="assets/project.js?v=m3"></script>
+<script type="module" src="assets/project.js?v=m4"></script>
 </body>
 </html>
